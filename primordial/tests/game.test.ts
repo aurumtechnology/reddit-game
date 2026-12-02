@@ -96,7 +96,7 @@ describe('game service', () => {
     for (const dna of allBuilds()) {
       for (const diet of DIETS) {
         // Simulate the real night (a trial runs under the forecast, which may differ).
-        const candidate: Species = { id: 'u-kasia', name: 'Test Dummy', owner: 'kasia', dna, diet, wild: false, evo };
+        const candidate: Species = { id: 'u-kasia', name: 'Test Dummy', owner: 'kasia', dna, diet, wild: false, evo, shielded: true }; // still inside the 3-night beginner shield
         const real = simulate([...WILD_SPECIES, candidate], environmentForDate('2026-12-03'));
         if (!real.results['u-kasia']!.survived) {
           doomed = { dna, diet };

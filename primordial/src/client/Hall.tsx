@@ -1,5 +1,6 @@
 import type { Fossil, Hall as HallData, HallEntry } from '../shared/game';
 import { CreatureSprite } from './CreatureSprite';
+import { FeudBoard } from './Feuds';
 import { GazettePanel } from './GazettePanel';
 
 function Board({ title, unit, rows }: { title: string; unit: string; rows: HallEntry[] }) {
@@ -65,6 +66,7 @@ export function Hall({ hall }: { hall: HallData }) {
       <Board title="Longest dynasty" unit="nights" rows={hall.dynasties} />
       <Board title="Biggest population" unit="" rows={hall.peaks} />
       <Board title="Top hunters" unit="eaten" rows={hall.hunters} />
+      {hall.feuds.length > 0 && <FeudBoard feuds={hall.feuds} />}
       <FossilList title="Museum: longest lived" fossils={hall.longestFossils} />
       <FossilList title="Museum: latest fossils" fossils={hall.recentFossils} />
     </>

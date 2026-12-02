@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Report } from '../shared/game';
+import { Diorama } from './Diorama';
 import { GazettePanel } from './GazettePanel';
 import { PopulationChart } from './PopulationChart';
 import { ResultCard } from './ResultCard';
@@ -57,13 +58,26 @@ export function ReportView({ report, practice, chips = [], streak = null, snoova
       </p>
       {visible(0) && <h2 className="headline">{story.headline}</h2>}
       {visible(1) && <ResultCard report={report} chips={chips} streak={streak} snoovatarUrl={snoovatarUrl} onShare={practice ? undefined : onShare} />}
-      {visible(2) && <PopulationChart lines={report.chart} durationMs={practice ? 7000 : 5000} />}
+      {visible(2) && (
+        <>
+          <Diorama sim={report.night.sim} species={report.night.species} mineId={report.species.id} durationMs={practice ? 8000 : 11000} />
+          <details className="chart-toggle">
+            <summary>Show population chart</summary>
+            <PopulationChart lines={report.chart} durationMs={800} />
+          </details>
+        </>
+      )}
       {story.lines.map((line, i) =>
         visible(3 + i) ? (
           <p className="story" key={i}>
             {line}
           </p>
         ) : null,
+      )}
+      {done && (
+        <p className="sr-only" role="status">
+          Night report ready. {report.species.name}: {fate.kind === 'extinct' ? 'extinct' : `${Math.round(report.result.start)} to ${Math.round(report.result.end)}, ${fate.kind}`}.
+        </p>
       )}
       {!done && (
         <button type="button" className="btn btn-ghost" onClick={() => setShown(total + 1)}>

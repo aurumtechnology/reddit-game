@@ -23,7 +23,11 @@ A night is a short path: **Evolve** (only when you have points) â†’ **Design** â
 
 ## The rules of nature
 
-Every trait beats exactly one other trait and loses to one: **Armor beats Size, Speed beats Armor, Senses beat Speed, Size beats Senses.** An even build is safe but never wins big. Your first species is lightly shielded from predators, so day one is gentle.
+Every trait beats exactly one other trait and loses to one: **Armor beats Size, Speed beats Armor, Senses beat Speed, Size beats Senses.** An even build is safe but never wins big. Your first **three nights** are protected by a beginner shield (predators hit you half as often), so the start is gentle.
+
+## Regions and scaling
+
+Players live in **regions**: separate ecosystems of at most 40 players (Mossy Basin, Dune Reach, Fern Hollow...). You are placed in the first region with room when you release your first species and stay there, so rivalries (nemesis, feuds, revenge) happen among people you actually share a night with, and a night is always quick to compute. Food grows with the square root of the number of species, so a crowded region stays tough without starving everyone. Leaderboards and the museum of fossils are shared across regions.
 
 The simulation is deterministic: the same night always gives the same result, for everyone.
 
@@ -35,11 +39,23 @@ Every night your species survives earns one evolution point (up to 10 per lineag
 - **Fertility:** breeds faster (+10% births per level).
 - **Endurance:** starves less (-12% hunger deaths per level) and shrugs off ash and heat (-14% hazard deaths per level).
 
-Every level costs a little extra food, so evolved species are stronger but hungrier. Upgrades are permanent while the lineage survives and reset when it goes extinct. The server validates every upgrade. Evolution shows on the creature: gold stars for core upgrades, eggs for fertility, a heart for endurance. After a survived night there is also a 25% chance of a free **mutation** in a random trait.
+Every level costs a little extra food, so evolved species are stronger but hungrier. Upgrades are permanent while the lineage survives. When it goes extinct the next lineage starts fresh but keeps a **legacy**: half of the points you had earned, at most three, ready to spend. The server validates every upgrade. Evolution shows on the creature: gold stars for core upgrades, eggs for fertility, a heart for endurance. After a survived night there is also a 25% chance of a free **mutation** in a random trait.
 
 ## Nights and events
 
 There are **20 events**, each with its own pixel-art backdrop. Some last several nights (ice age: 3, drought: 2), the same event never follows itself, and rare ones (the Great Dying, volcanic winter, a golden age) are spaced out. The schedule depends only on the date, so it is the same for everyone. The forecast names tonight's event with a 55 to 90% chance.
+
+## The night, replayed (diorama)
+
+The morning report replays the night as a little pixel world: creatures of every species wander the backdrop of the event, hunters lunge at prey with a "chomp", a skull marks every extinction, and your species wears a gold arrow. The simulation records the hunts (`chomps`), so the replay shows what really happened. **Skip night** jumps to the end, **Show population chart** keeps the data view, and reduced-motion players get the final frame.
+
+## Nemesis and revenge
+
+The game remembers who eats whom. The player who has eaten the most of your species (at least 20) becomes your **nemesis**: the Design step shows them with their latest species, so you can plan a counter. Eat 20 of theirs in one night for a **revenge** and a bonus evolution point. The Hall of Fame lists the **top feuds**.
+
+## Creature variety
+
+Each creature gets a skin pattern from its name (stripes, spots or a band) and traits shape the body: a tail grows with speed, fast and unarmored creatures get a dorsal fin, big ones a horn, and plant eaters a leaf.
 
 ## Daily Gazette and narrator
 

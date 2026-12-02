@@ -25,8 +25,8 @@ export function createHandlers(game: GameService) {
       return result.ok ? { status: 200, json: { species: result.value } } : { status: 400, json: { error: result.error } };
     },
     /** The last night as a spectator. Public and read-only: no login needed. */
-    async spectate(): Promise<HandlerResponse> {
-      return { status: 200, json: await game.spectate() };
+    async spectate(user: string | null): Promise<HandlerResponse> {
+      return { status: 200, json: await game.spectate(user ?? undefined) };
     },
     async share(user: string | null): Promise<HandlerResponse> {
       if (!user) return unauthenticated;
@@ -49,7 +49,7 @@ export function createHandlers(game: GameService) {
     },
     async hall(user: string | null): Promise<HandlerResponse> {
       if (!user) return unauthenticated;
-      return { status: 200, json: await game.hall() };
+      return { status: 200, json: await game.hall(user) };
     },
     async evolve(user: string | null, body: unknown): Promise<HandlerResponse> {
       if (!user) return unauthenticated;

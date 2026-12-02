@@ -18,9 +18,16 @@ Gra jest skończona jako kod działający lokalnie (`npm run dev`). Poniżej to,
 - [ ] `src/server/redisStore.ts`: czy `hSet`/`hGetAll` działają tak, jak zakładam.
 - [ ] Limity czasu żądania i rozmiaru danych w Devvit (symulacja jest szybka, ale nie mierzyłem jej na dużym ekosystemie, np. 300 gatunków).
 - [ ] Wygląd i działanie w oknie Devvit i na prawdziwym telefonie (podgląd w przeglądarce o szerokości ok. 440 px wyglądał dobrze).
+- [ ] **Diorama nocy** (`Diorama.tsx`, canvas): sprawdzić płynność i czytelność w oknie Devvit i na prawdziwym telefonie; przy wielu gatunkach (ponad 14) sprite'y są mniejsze, a scena zatłoczona. Starsze zapisane noce bez pola `chomps` pokazują scenę bez „chrupnięć”.
+- [ ] **Nemesis:** rywalizacje liczą się tylko przy stosowaniu raportu gracza; przy równoległych wejściach z dwóch kart możliwy wyścig zapisu (nie testowane).
 - [ ] Dźwięk w webview Devvit (może być blokowany; domyślnie wyłączony) i `localStorage` (jest zapas w pamięci).
 - [ ] Adres snoovatara z platformy (pole opcjonalne, lokalnie zawsze puste).
 - [ ] Praca dwóch osób nad jedną aplikacją Devvit (kto może wgrywać).
+
+## 2b. Regiony i skalowanie (po analizie 1000 graczy)
+- [ ] **Regiony po 40 graczy:** przypisanie następuje przy pierwszym wypuszczeniu gatunku i się nie zmienia. Post „Chronicle” i podgląd widza (dla gości) dotyczą na razie regionu 0; Hall of Fame (rankingi, muzeum) jest wspólny, a Gazeta w Hall pochodzi z regionu gracza.
+- [ ] Decyzje do podjęcia: czy region ma odpowiadać subreddictowi (w Devvit każda instalacja ma własny Redis, więc zwykle jest jeden subreddit na instalację) i czy Chronicle ma być pisany osobno dla każdego regionu.
+- [ ] Nie sprawdziłem w praktyce prędkości rozstrzygania przy bardzo wielu regionach (każdy region liczy się osobno przy pierwszym wejściu po północy).
 
 ## 3. Z projektu, czego nie zrobiłem
 - [ ] **Linia „co dalej” i prośba o subskrypcję na karcie wyniku** (były w specyfikacji `docs/superpowers/specs/2026-12-03-gazette-flow-reddit-design.md`, ale nie zostały zbudowane).
@@ -28,7 +35,8 @@ Gra jest skończona jako kod działający lokalnie (`npm run dev`). Poniżej to,
 - [ ] Cel społeczności (tygodniowy wspólny cel subreddita) i prawdziwe biomy: świadomie odłożone.
 
 ## 4. Znane ograniczenia i drobiazgi
-- Pierwszy gatunek gracza ma tarczę przed drapieżnikami, więc w pierwszej nocy prawie zawsze przeżywa. To zamierzone.
+- Nowy gracz ma tarczę przed drapieżnikami przez pierwsze trzy noce, więc zwykle przeżywa; potem przeżywalność spada. To zamierzone, ale nadal może być klif w czwartej nocy.
+- Po wymarciu gracz zachowuje spuściznę: połowę zdobytych punktów ewolucji, maksymalnie 3.
 - Lokalnie przycisk „Post as comment” zawsze pokazuje sukces, bo udawana wersja nic nie publikuje (sprawdza się to w `GET /api/dev/actions`).
 - Filtr nazw jest prosty i blokuje też niewinne słowa zawierające zakazany fragment.
 - Sprite pokazuje maksymalnie 10 punktów na cechę; wyższe poziomy ewolucji widać w panelu i w sile gatunku, a na obrazku tylko jako gwiazdki, jajka i serduszko.

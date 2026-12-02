@@ -12,6 +12,7 @@ import { Ecosystem } from './Ecosystem';
 import { EvolutionPanel } from './EvolutionPanel';
 import { Hall } from './Hall';
 import { Hints } from './Hints';
+import { NemesisPanel } from './NemesisPanel';
 import { ReportView } from './ReportView';
 import { isSoundOn, setSoundOn, sfx } from './sound';
 import { Stage } from './Stage';
@@ -65,9 +66,14 @@ export function App() {
   if (error && !state) {
     return (
       <main className="app">
+        <h1 className="logo">Primordial</h1>
         <p className="error" role="alert">
           {error}
         </p>
+        <p className="hint">The ecosystem is not answering. Check your connection and try again.</p>
+        <button type="button" className="btn btn-primary wide" onClick={() => void load()}>
+          Try again
+        </button>
       </main>
     );
   }
@@ -178,9 +184,12 @@ export function App() {
 
   const chipsFor = (report: Report): string[] => {
     const chips: string[] = [];
-    if (report.fate.kind === 'extinct') chips.push('Lineage ended');
-    else if (profile.evoPoints > 0) chips.push(`${profile.evoPoints} evolution point${profile.evoPoints === 1 ? '' : 's'} to spend`);
+    if (report.fate.kind === 'extinct') {
+      chips.push('Lineage ended');
+      if (profile.lastLegacy > 0) chips.push(`Legacy: ${profile.lastLegacy} evolution point${profile.lastLegacy === 1 ? '' : 's'} carried over`);
+    } else if (profile.evoPoints > 0) chips.push(`${profile.evoPoints} evolution point${profile.evoPoints === 1 ? '' : 's'} to spend`);
     if (profile.lastMutation?.day === report.dayKey) chips.push(`Mutation: +1 ${profile.lastMutation.trait}`);
+    if (profile.lastRevenge?.day === report.dayKey) chips.push(`Revenge on u/${profile.lastRevenge.user}! +1 evolution point`);
     return chips;
   };
   const streak = profile.lineageDays > 0 ? `Dynasty: ${profile.lineageDays} night${profile.lineageDays === 1 ? '' : 's'}` : null;
@@ -201,6 +210,10 @@ export function App() {
           {profile.lineageDays > 0 ? `🧬 Dynasty: ${profile.lineageDays} night${profile.lineageDays === 1 ? '' : 's'}` : 'Day 1 of your dynasty'}
           {profile.extinctions > 0 ? ` · 🦴 ${profile.extinctions} fossil${profile.extinctions === 1 ? '' : 's'}` : ''}
           {profile.bestLineage > 1 ? ` · best ${profile.bestLineage}` : ''}
+          {profile.shieldNights > 0 ? ` · 🛡 shield: ${profile.shieldNights} night${profile.shieldNights === 1 ? '' : 's'}` : ''}
+        </p>
+        <p className="hint">
+          {state.region.name} · {state.region.players} player{state.region.players === 1 ? '' : 's'}
         </p>
       </header>
 
@@ -248,6 +261,8 @@ export function App() {
               </button>
             </>
           )}
+
+          {step === 'design' && state.nemesis && <NemesisPanel nemesis={state.nemesis} />}
 
           {step === 'design' && (
             <Creator
@@ -354,7 +369,7 @@ export function App() {
             </button>
           </section>
           {profile.hasPlayed && <EvolutionPanel profile={profile} busy={busy} onEvolve={evolve} />}
-          <Ecosystem players={state.ecosystem} />
+          <Ecosystem players={state.ecosystem} region={state.region.name} />
         </>
       )}
     </main>

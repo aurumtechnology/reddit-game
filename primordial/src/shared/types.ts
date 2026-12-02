@@ -64,6 +64,11 @@ export interface SimResult {
   env: Environment;
   steps: number;
   order: string[];
+  /**
+   * Hunting during the night, for the diorama: [bucket of 4 steps, predator index, prey index, individuals eaten].
+   * Indexes point into `order`. Missing in results saved by older versions.
+   */
+  chomps?: Array<[number, number, number, number]>;
   results: Record<string, SpeciesResult>;
   events: SimEvent[];
 }

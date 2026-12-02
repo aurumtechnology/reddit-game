@@ -19,6 +19,8 @@ Primordial is a daily pixel-art evolution game that lives in a Reddit post. Ever
 - "Quick start" and a random-name button get you into a game in ten seconds.
 - Every creature is a pixel sprite drawn from its DNA, so your design is visible instantly. Evolution shows on the sprite (gold stars, eggs, a heart).
 - One result card per night: creature, verdict, trend, streak, rival, and a single next step.
+- **The night is replayed as a pixel diorama:** creatures of every species wander the backdrop of the event, hunters lunge at prey, and a skull marks each extinction. You watch your species fight for its life instead of reading a number.
+- Creatures are visibly different: skin patterns from the name, and a tail, fin, horn or leaf that depend on the traits.
 
 ## Polish
 - Pixel-art everywhere, on a fixed palette, with whole-pixel scaling and no blur.
@@ -27,7 +29,8 @@ Primordial is a daily pixel-art evolution game that lives in a Reddit post. Ever
 - Reduced-motion support, keyboard-friendly buttons, clear error messages, a species-name filter.
 
 ## Reddit-y
-- One shared ecosystem per subreddit: your species is named by you and eaten by u/someone else.
+- Shared ecosystems of up to 40 players ("regions"): your species is named by you and eaten by u/someone you actually share the night with, so rivalries are personal.
+- **Nemesis and revenge:** the game remembers who eats whom. Your nemesis is shown with their latest species so you can plan a counter, and eating 20 of theirs in a night earns a revenge bonus. The Hall of Fame lists the top feuds.
 - A story for every night that names real rivals, a Daily Gazette that turns the night into a headline people can argue about, and a result card made for comments.
 - **(only if it works on Reddit)** Flair "Dynasty N" after each night, a "Post as comment" button, your Snoovatar on the result card, a daily Chronicle post and a live feed card with tonight's forecast and a countdown to the night.
 

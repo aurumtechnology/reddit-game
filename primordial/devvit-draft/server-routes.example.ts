@@ -47,7 +47,7 @@ app.post('/api/evolve', route(async (body) => handlers.evolve(await currentUser(
 app.get('/api/hall', route(async () => handlers.hall(await currentUser())));
 app.post('/api/share', route(async () => handlers.share(await currentUser())));
 app.get('/api/summary', route(async () => handlers.summary()));
-app.get('/api/spectate', route(async () => handlers.spectate()));
+app.get('/api/spectate', route(async () => handlers.spectate(await currentUser())));
 app.post('/internal/chronicle', route(async () => handlers.postChronicle()));
 
 const server = createServer(app);

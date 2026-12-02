@@ -48,3 +48,34 @@ describe('simulation', () => {
     expect(r.events.some((e) => e.kind === 'extinct' && e.speciesId === 'p')).toBe(true);
   });
 });
+
+describe('hunting events for the diorama', () => {
+  const field = [...WILD_SPECIES, mk('a', { size: 3, speed: 3, armor: 2, senses: 2 }, 'plants'), mk('b', { size: 1, speed: 4, armor: 1, senses: 4 }, 'scavenger')];
+
+  it('records who ate whom, roughly matching the totals, in valid buckets and indexes', () => {
+    const r = simulate(field, calm);
+    expect(r.chomps!.length).toBeGreaterThan(0);
+    const eatenByPair: Record<string, number> = {};
+    for (const [bucket, pred, prey, n] of r.chomps!) {
+      expect(bucket).toBeGreaterThanOrEqual(0);
+      expect(bucket).toBeLessThan(STEPS / 4);
+      expect(r.order[pred]).toBeDefined();
+      expect(r.order[prey]).toBeDefined();
+      expect(n).toBeGreaterThanOrEqual(1);
+      const key = `${r.order[pred]}>${r.order[prey]}`;
+      eatenByPair[key] = (eatenByPair[key] ?? 0) + n;
+    }
+    for (const [key, n] of Object.entries(eatenByPair)) {
+      const [pred, prey] = key.split('>') as [string, string];
+      const total = r.results[prey]!.eatenBy[pred]!;
+      expect(Math.abs(n - total)).toBeLessThanOrEqual(STEPS / 4 / 2 + 1); // rounding per bucket only
+    }
+  });
+
+  it('is small enough to store: well under 100 KB even for a 100-species night', () => {
+    const many: Species[] = Array.from({ length: 100 }, (_, i) => mk(`m${i}`, { size: i % 7, speed: (i * 3) % 6, armor: (i * 5) % 5, senses: 10 - (i % 7) - ((i * 3) % 6) > 0 ? 1 : 0 }, (['plants', 'meat', 'scavenger'] as const)[i % 3]!));
+    const sized = many.map((s) => ({ ...s, dna: { size: Math.min(s.dna.size, 4), speed: Math.min(s.dna.speed, 3), armor: Math.min(s.dna.armor, 2), senses: 1 } }));
+    const r = simulate(sized, calm);
+    expect(JSON.stringify(r.chomps).length).toBeLessThan(100_000);
+  });
+});

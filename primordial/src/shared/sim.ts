@@ -54,8 +54,17 @@ export const TUNING = {
   enduranceHazard: 0.14, // -14% hazard deaths per endurance level
 };
 
+/**
+ * Food grows with the number of species, but only with its square root: with a fixed amount everyone starves
+ * in a big ecosystem, with a proportional amount nobody dies. The tuning is for about 12 species.
+ */
+export function supplyScale(speciesCount: number): number {
+  return Math.max(1, speciesCount / 12) ** 0.5;
+}
+
 export function simulate(species: Species[], env: Environment): SimResult {
   const T = TUNING;
+  const supply = supplyScale(species.length);
   const order = species.map((s) => s.id);
   const pop: Record<string, number> = {};
   const results: Record<string, SpeciesResult> = {};
@@ -74,6 +83,8 @@ export function simulate(species: Species[], env: Environment): SimResult {
     };
   }
   const events: SimEvent[] = [];
+  const indexOf = new Map(order.map((id, i) => [id, i] as const));
+  const chompAcc = new Map<string, number>(); // "bucket:pred:prey" -> individuals eaten
   let carrion = 0;
 
   for (let step = 1; step <= STEPS; step++) {
@@ -91,7 +102,7 @@ export function simulate(species: Species[], env: Environment): SimResult {
     const grazeTotal = grazeWeight.reduce((a, b) => a + b, 0);
     grazers.forEach((s, i) => {
       const share = grazeTotal > 0 ? (grazeWeight[i] as number) / grazeTotal : 0;
-      intake[s.id] = Math.min(demand[s.id] as number, T.plantSupply * env.plants * share);
+      intake[s.id] = Math.min(demand[s.id] as number, T.plantSupply * supply * env.plants * share);
     });
 
     // Hunting: raw kills per (prey, predator), then capped per prey species.
@@ -123,6 +134,8 @@ export function simulate(species: Species[], env: Environment): SimResult {
         const real = k * scale;
         eatenOf[prey.id] = (eatenOf[prey.id] ?? 0) + real;
         result.eatenBy[predId] = (result.eatenBy[predId] ?? 0) + real;
+        const chompKey = `${Math.floor((step - 1) / 4)}:${indexOf.get(predId)}:${indexOf.get(prey.id)}`;
+        chompAcc.set(chompKey, (chompAcc.get(chompKey) ?? 0) + real);
         intake[predId] = (intake[predId] as number) + real * (T.foodPerKill + 0.3 * effectiveDna(prey).size);
       }
       result.eatenTotal += eatenOf[prey.id] ?? 0;
@@ -132,7 +145,7 @@ export function simulate(species: Species[], env: Environment): SimResult {
     const scavs = alive.filter((s) => s.diet === 'scavenger');
     const scavWeight = scavs.map((s) => (demand[s.id] as number) * (1 + 0.05 * effectiveDna(s).senses));
     const scavTotal = scavWeight.reduce((a, b) => a + b, 0);
-    const scraps = T.scrapSupply * env.plants;
+    const scraps = T.scrapSupply * supply * env.plants;
     const pool = scraps + carrion;
     let eatenCarrion = 0;
     scavs.forEach((s, i) => {
@@ -188,5 +201,25 @@ export function simulate(species: Species[], env: Environment): SimResult {
   }
   events.sort((a, b) => a.step - b.step);
 
-  return { env, steps: STEPS, order, results, events };
+  // One decimal is plenty for charts and text, and keeps a saved night several times smaller.
+  const round1 = (v: number) => Math.round(v * 10) / 10;
+  for (const s of species) {
+    const result = results[s.id] as SpeciesResult;
+    result.series = result.series.map(round1);
+    result.peak = round1(result.peak);
+    result.end = round1(result.end);
+    result.eatenTotal = round1(result.eatenTotal);
+    for (const k of Object.keys(result.eatenBy)) result.eatenBy[k] = round1(result.eatenBy[k] as number);
+  }
+
+  const chomps: Array<[number, number, number, number]> = [];
+  for (const [key, total] of chompAcc) {
+    const n = Math.round(total);
+    if (n < 1) continue;
+    const [bucket, pred, prey] = key.split(':').map(Number) as [number, number, number];
+    chomps.push([bucket, pred, prey, n]);
+  }
+  chomps.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
+
+  return { env, steps: STEPS, order, chomps, results, events };
 }

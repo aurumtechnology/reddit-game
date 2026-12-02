@@ -21,11 +21,12 @@ export function CreatureSprite({ dna, diet, name, evo, fossil = false, width = 2
   const { size, speed, armor, senses } = dna;
   const evoKey = evo ? EVO_TRAITS.map((t) => evo[t]).join(',') : '';
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const paths = useMemo(() => gridToPaths(makeSprite({ size, speed, armor, senses }, diet, evo)), [size, speed, armor, senses, diet, evoKey]);
+  const seed = hashSeed(name) >>> 3; // independent of the palette choice below
+  const paths = useMemo(() => gridToPaths(makeSprite({ size, speed, armor, senses }, diet, evo, seed)), [size, speed, armor, senses, diet, evoKey, seed]);
   const pal = fossil ? FOSSIL_PALETTE : (PALETTES[diet][hashSeed(name) % PALETTES[diet].length] as (typeof PALETTES)[Diet][number]);
   const fill: Record<number, string> = fossil
-    ? { 1: pal.line, 2: pal.base, 3: pal.light, 4: pal.dark, 5: '#e8e2d0', 6: '#3a372f', 7: '#cfc7b0', 8: '#cfc7b0' }
-    : { 1: pal.line, 2: pal.base, 3: pal.light, 4: pal.dark, 5: SPRITE_FIXED.white, 6: SPRITE_FIXED.black, 7: SPRITE_FIXED.accent, 8: SPRITE_FIXED.heart };
+    ? { 1: pal.line, 2: pal.base, 3: pal.light, 4: pal.dark, 5: '#e8e2d0', 6: '#3a372f', 7: '#cfc7b0', 8: '#cfc7b0', 9: '#cfc7b0' }
+    : { 1: pal.line, 2: pal.base, 3: pal.light, 4: pal.dark, 5: SPRITE_FIXED.white, 6: SPRITE_FIXED.black, 7: SPRITE_FIXED.accent, 8: SPRITE_FIXED.heart, 9: SPRITE_FIXED.leaf };
   return (
     <svg
       viewBox={`0 0 ${SPRITE_W} ${SPRITE_H}`}

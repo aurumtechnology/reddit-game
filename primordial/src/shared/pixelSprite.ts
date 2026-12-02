@@ -12,6 +12,7 @@ export const WHITE = 5;
 export const BLACK = 6;
 export const ACCENT = 7;
 export const HEART = 8;
+export const LEAF = 9;
 
 export type Grid = number[][]; // grid[y][x]
 
@@ -24,8 +25,10 @@ function blank(): Grid {
  * size = bigger body, speed = flatter body, longer legs and motion lines,
  * armor = back plates, senses = bigger eyes and antennae. Diet decides the mouth.
  * Evolution adds marks: gold stars for core upgrades, eggs for fertility, a heart for endurance.
+ * `seed` (for example a hash of the species name) picks a skin pattern; traits add a tail (speed),
+ * a dorsal fin (fast and unarmored), a horn (big) and a leaf (plant eaters).
  */
-export function makeSprite(dna: Dna, diet: Diet, evo?: Evo): Grid {
+export function makeSprite(dna: Dna, diet: Diet, evo?: Evo, seed = 0): Grid {
   const g = blank();
   const set = (x: number, y: number, v: number) => {
     if (x >= 0 && x < SPRITE_W && y >= 0 && y < SPRITE_H) (g[y] as number[])[x] = v;
@@ -53,6 +56,21 @@ export function makeSprite(dna: Dna, diet: Diet, evo?: Evo): Grid {
       if (y > cy + ry * 0.25 && d < 0.8) set(x, y, LIGHT);
       else if (y < cy - ry * 0.45 && x < cx && d > 0.35) set(x, y, LIGHT);
       else if (y > cy + ry * 0.6 && x > cx) set(x, y, DARK);
+    }
+  }
+  // Skin pattern from the seed: none, stripes, spots or a dark band. Inside the body only.
+  const pattern = Math.abs(seed) % 4;
+  if (pattern > 0) {
+    for (let y = 0; y < SPRITE_H; y++) {
+      for (let x = 0; x < SPRITE_W; x++) {
+        const v = get(x, y);
+        if (v !== BASE && v !== LIGHT) continue;
+        const inner = get(x - 1, y) !== 0 && get(x + 1, y) !== 0 && get(x, y - 1) !== 0 && get(x, y + 1) !== 0;
+        if (!inner) continue;
+        if (pattern === 1 && (x + (Math.abs(seed) % 3)) % 4 === 0) set(x, y, DARK);
+        else if (pattern === 2 && (x * 7 + y * 13 + Math.abs(seed)) % 19 === 0) set(x, y, DARK);
+        else if (pattern === 3 && y === cy + Math.round(ry * 0.1)) set(x, y, DARK);
+      }
     }
   }
   // Outline: body pixels that touch empty space.
@@ -142,6 +160,42 @@ export function makeSprite(dna: Dna, diet: Diet, evo?: Evo): Grid {
   } else {
     for (const [dx, dy] of [[-4, 0], [-3, 1], [-2, 1], [-1, 1], [0, 0]] as const) set(mx + dx, my + dy, BLACK);
   }
+  // Appendages. They only use empty pixels, so they never damage the body.
+  const open = (x: number, y: number, v: number) => {
+    if (get(x, y) === 0) set(x, y, v);
+  };
+  const topY = (x: number) => {
+    for (let y = 0; y < SPRITE_H; y++) if (get(x, y) !== 0) return y;
+    return cy;
+  };
+  // Tail: grows with speed, curls up at the rear.
+  if (cx - rx - 2 >= 3) {
+    const len = Math.min(cx - rx - 2, 2 + Math.round(dna.speed * 0.4));
+    for (let i = 0; i < len; i++) open(cx - rx - 1 - i, cy + 1 - Math.floor(i / 2), LINE);
+    open(cx - rx - len, cy - Math.floor(len / 2), DARK);
+  }
+  // Dorsal fin for fast, unarmored creatures.
+  if (dna.speed >= 5 && dna.armor <= 2) {
+    const fx = cx - Math.round(rx * 0.3);
+    const fy = topY(fx);
+    for (const [dx, dy] of [[0, -1], [1, -1], [2, -1], [1, -2], [2, -2], [2, -3]] as const) open(fx + dx, fy + dy, DARK);
+  }
+  // Horn for big creatures.
+  if (dna.size >= 7) {
+    const hx = cx + Math.round(rx * 0.7);
+    const hy = topY(hx);
+    for (const [dx, dy] of [[0, -1], [0, -2], [1, -3]] as const) open(hx + dx, hy + dy, WHITE);
+    open(hx - 1, hy - 2, LINE);
+    open(hx + 1, hy - 2, LINE);
+  }
+  // A small leaf on the head of plant eaters.
+  if (diet === 'plants') {
+    const lx = cx + Math.round(rx * 0.1);
+    const ly = topY(lx);
+    open(lx, ly - 1, LINE);
+    for (const [dx, dy] of [[1, -2], [2, -2], [1, -3]] as const) open(lx + dx, ly + dy, LEAF);
+  }
+
   // Evolution marks. Stars and eggs only use empty pixels, so they never damage the body.
   if (evo) {
     const free = (x: number, y: number, v: number) => {
@@ -217,7 +271,7 @@ export const PALETTES: Record<Diet, readonly Palette[]> = {
   ],
 };
 
-export const SPRITE_FIXED = { white: '#fff7e6', black: '#14161f', accent: '#ffd23f', heart: '#ff5a6b' } as const;
+export const SPRITE_FIXED = { white: '#fff7e6', black: '#14161f', accent: '#ffd23f', heart: '#ff5a6b', leaf: '#6bd96f' } as const;
 
 /** Colors for a fossil: the same sprite in stone. */
 export const FOSSIL_PALETTE: Palette = { line: '#3a372f', base: '#b9b2a1', light: '#dcd6c5', dark: '#857f6f' };

@@ -7,7 +7,7 @@ describe('pixel sprites', () => {
       for (const diet of DIETS) {
         const g = makeSprite(dna, diet);
         expect(g).toHaveLength(SPRITE_H);
-        expect(g.every((row) => row.length === SPRITE_W && row.every((v) => v >= 0 && v <= 8))).toBe(true);
+        expect(g.every((row) => row.length === SPRITE_W && row.every((v) => v >= 0 && v <= 9))).toBe(true);
         const flat = g.flat();
         expect(flat.filter((v) => v !== 0).length).toBeGreaterThan(60);
         expect(flat).toContain(5);
@@ -29,7 +29,7 @@ describe('evolved sprites', () => {
     for (const dna of allBuilds()) {
       for (const diet of DIETS) {
         const g = makeSprite(dna, diet, evo);
-        expect(g.every((row) => row.length === SPRITE_W && row.every((v) => v >= 0 && v <= 8))).toBe(true);
+        expect(g.every((row) => row.length === SPRITE_W && row.every((v) => v >= 0 && v <= 9))).toBe(true);
         expect(g.flat()).toContain(7); // gold: stars or the endurance heart
       }
     }
@@ -37,5 +37,24 @@ describe('evolved sprites', () => {
     const marked = makeSprite({ size: 3, speed: 3, armor: 2, senses: 2 }, 'plants', { size: 0, speed: 0, armor: 0, senses: 0, fertility: 2, endurance: 1 });
     expect(marked).not.toEqual(plain);
     expect(marked.flat()).toContain(8); // red heart for low endurance
+  });
+});
+
+describe('sprite variety', () => {
+  it('every build, diet and skin pattern stays valid, and different seeds give different skins', () => {
+    for (const dna of allBuilds()) {
+      for (const diet of DIETS) {
+        for (const seed of [0, 1, 2, 3]) {
+          const g = makeSprite(dna, diet, undefined, seed);
+          expect(g.every((row) => row.length === SPRITE_W && row.every((v) => v >= 0 && v <= 9))).toBe(true);
+          expect(g.flat().filter((v) => v !== 0).length).toBeGreaterThan(60);
+          expect(g.flat()).toContain(5);
+          expect(g.flat()).toContain(6);
+        }
+      }
+    }
+    const dna = { size: 6, speed: 3, armor: 3, senses: 2 };
+    const skins = new Set([0, 1, 2, 3].map((s) => JSON.stringify(makeSprite(dna, 'meat', undefined, s))));
+    expect(skins.size).toBe(4);
   });
 });

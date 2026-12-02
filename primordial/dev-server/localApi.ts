@@ -102,7 +102,7 @@ export function localApi(): Plugin {
             return send(out.status, out.json);
           }
           if (req.method === 'GET' && route === '/spectate') {
-            const out = await handlers.spectate!(null);
+            const out = await handlers.spectate!(user);
             return send(out.status, out.json);
           }
           if (req.method === 'POST' && route === '/share') {
