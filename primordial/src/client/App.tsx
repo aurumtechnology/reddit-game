@@ -1,0 +1,362 @@
+import { useEffect, useState } from 'react';
+import { randomBuild, shiftDna, TOTAL_DNA, TRAITS } from '../shared/dna';
+import type { EvoTrait } from '../shared/evolution';
+import { spriteDna } from '../shared/evolution';
+import type { Hall as HallData, Report, Spectate } from '../shared/game';
+import { randomName } from '../shared/names';
+import { api, type GameState, type SpeciesDraft } from './api';
+import { Creator } from './Creator';
+import { CreatureSprite } from './CreatureSprite';
+import { DevBar } from './DevBar';
+import { Ecosystem } from './Ecosystem';
+import { EvolutionPanel } from './EvolutionPanel';
+import { Hall } from './Hall';
+import { Hints } from './Hints';
+import { ReportView } from './ReportView';
+import { isSoundOn, setSoundOn, sfx } from './sound';
+import { Stage } from './Stage';
+import { Stepper, type StepId } from './Stepper';
+
+type View = 'loading' | 'report' | 'play' | 'released' | 'hall' | 'watch';
+
+function startingDraft(state: GameState): SpeciesDraft {
+  const prev = state.entry ?? state.profile.lastSpecies;
+  if (prev) return { name: prev.name, dna: prev.dna, diet: prev.diet };
+  const seed = Date.now() % 1_000_000;
+  const build = randomBuild(seed);
+  return { name: randomName(seed + 1), dna: build.dna, diet: build.diet };
+}
+
+export function App() {
+  const [state, setState] = useState<GameState | null>(null);
+  const [view, setView] = useState<View>('loading');
+  const [step, setStep] = useState<StepId>('design');
+  const [draft, setDraft] = useState<SpeciesDraft | null>(null);
+  const [trial, setTrial] = useState<Report | null>(null);
+  const [hall, setHall] = useState<HallData | null>(null);
+  const [watch, setWatch] = useState<Spectate | null>(null);
+  const [viewBeforeHall, setViewBeforeHall] = useState<View>('play');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [soundOn, setSoundState] = useState(isSoundOn());
+
+  const load = async () => {
+    try {
+      const s = await api.state();
+      setState(s);
+      setDraft(startingDraft(s));
+      setView(s.report ? 'report' : s.entry ? 'released' : 'play');
+      setStep(s.profile.evoPoints > 0 ? 'evolve' : 'design');
+      setError(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not load the game');
+    }
+  };
+
+  /** Reloads game data without touching the draft or the current screen. */
+  const refresh = async () => {
+    setState(await api.state());
+  };
+
+  useEffect(() => {
+    void load();
+  }, []);
+
+  if (error && !state) {
+    return (
+      <main className="app">
+        <p className="error" role="alert">
+          {error}
+        </p>
+      </main>
+    );
+  }
+  if (!state || !draft) {
+    return (
+      <main className="app">
+        <p className="hint">Waking the ecosystem…</p>
+      </main>
+    );
+  }
+
+  const { profile } = state;
+  const dnaValid = TRAITS.reduce((sum, t) => sum + draft.dna[t], 0) === TOTAL_DNA;
+
+  const run = async (fn: () => Promise<void>) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await fn();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Something went wrong');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const runTrial = () =>
+    run(async () => {
+      sfx('click');
+      setTrial(null);
+      setStep('test');
+      const result = await api.trial(draft);
+      setTrial(result.report);
+    });
+
+  const goStep = (id: StepId) => {
+    if (id === 'test') {
+      void runTrial();
+      return;
+    }
+    sfx('click');
+    setStep(id);
+  };
+
+  const release = () =>
+    run(async () => {
+      await api.release(draft);
+      sfx('release');
+      await load();
+      setView('released');
+    });
+
+  const toggleHall = () =>
+    run(async () => {
+      sfx('click');
+      if (view === 'hall') {
+        setView(viewBeforeHall);
+        return;
+      }
+      setHall(await api.hall());
+      setViewBeforeHall(view === 'watch' ? viewBeforeHall : view);
+      setView('hall');
+    });
+
+  /** Watches the last night as a spectator. Works for everyone, changes nothing. */
+  const toggleWatch = () =>
+    run(async () => {
+      sfx('click');
+      if (view === 'watch') {
+        setView(viewBeforeHall);
+        return;
+      }
+      setWatch(await api.spectate());
+      setViewBeforeHall(view === 'hall' ? viewBeforeHall : view);
+      setView('watch');
+    });
+
+  const toggleSound = () => {
+    const next = !soundOn;
+    setSoundOn(next);
+    setSoundState(next);
+    sfx('click');
+  };
+
+  const evolve = (trait: EvoTrait) =>
+    run(async () => {
+      await api.evolve(trait);
+      sfx('click');
+      await refresh();
+    });
+
+  const applySuggestion = (report: Report) => {
+    const s = report.fate.suggestion;
+    if (!s) return;
+    setDraft({ name: report.species.name, diet: report.species.diet, dna: shiftDna(report.species.dna, s.from, s.to, s.points) });
+    setStep('design');
+    setView('play');
+  };
+
+  const share = async () => {
+    try {
+      await api.share();
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: e instanceof Error ? e.message : 'Could not post' };
+    }
+  };
+
+  const chipsFor = (report: Report): string[] => {
+    const chips: string[] = [];
+    if (report.fate.kind === 'extinct') chips.push('Lineage ended');
+    else if (profile.evoPoints > 0) chips.push(`${profile.evoPoints} evolution point${profile.evoPoints === 1 ? '' : 's'} to spend`);
+    if (profile.lastMutation?.day === report.dayKey) chips.push(`Mutation: +1 ${profile.lastMutation.trait}`);
+    return chips;
+  };
+  const streak = profile.lineageDays > 0 ? `Dynasty: ${profile.lineageDays} night${profile.lineageDays === 1 ? '' : 's'}` : null;
+
+  const steps = [
+    ...(profile.evoPoints > 0 || step === 'evolve' ? [{ id: 'evolve' as const, label: 'Evolve', badge: profile.evoPoints }] : []),
+    { id: 'design' as const, label: 'Design' },
+    { id: 'test' as const, label: 'Test', disabled: !dnaValid },
+    { id: 'release' as const, label: 'Release', disabled: !dnaValid },
+  ];
+
+  return (
+    <main className="app">
+      <header className="top">
+        <h1 className="logo">Primordial</h1>
+        <p className="tagline">Design a creature. Reddit's ecosystem decides if it lives.</p>
+        <p className="streak">
+          {profile.lineageDays > 0 ? `🧬 Dynasty: ${profile.lineageDays} night${profile.lineageDays === 1 ? '' : 's'}` : 'Day 1 of your dynasty'}
+          {profile.extinctions > 0 ? ` · 🦴 ${profile.extinctions} fossil${profile.extinctions === 1 ? '' : 's'}` : ''}
+          {profile.bestLineage > 1 ? ` · best ${profile.bestLineage}` : ''}
+        </p>
+      </header>
+
+      <div className="nav-row">
+        <button type="button" className="btn btn-ghost" onClick={() => void toggleHall()} disabled={busy}>
+          {view === 'hall' ? 'Back to the game' : 'Hall of Fame'}
+        </button>
+        <button type="button" className="btn btn-ghost" onClick={() => void toggleWatch()} disabled={busy}>
+          {view === 'watch' ? 'Back to the game' : 'Watch last night'}
+        </button>
+        <button type="button" className="btn btn-ghost" onClick={toggleSound} aria-pressed={soundOn}>
+          Sound: {soundOn ? 'on' : 'off'}
+        </button>
+      </div>
+
+      {import.meta.env.DEV && <DevBar today={state.today} onChange={() => void load()} />}
+
+      {view === 'report' && state.report && (
+        <ReportView
+          report={state.report}
+          practice={false}
+          chips={chipsFor(state.report)}
+          streak={streak}
+          snoovatarUrl={state.snoovatarUrl}
+          onShare={share}
+          onApplySuggestion={() => applySuggestion(state.report as Report)}
+          onPrimary={() => {
+            sfx('click');
+            setView(state.entry ? 'released' : 'play');
+          }}
+          primaryLabel="Design tonight's species"
+        />
+      )}
+
+      {view === 'play' && (
+        <>
+          <Stepper steps={steps} current={step} onSelect={goStep} />
+          <Hints step={step} enabled={step === 'evolve' || !profile.hasPlayed} onWatch={() => void toggleWatch()} />
+
+          {step === 'evolve' && (
+            <>
+              <EvolutionPanel profile={profile} busy={busy} onEvolve={evolve} />
+              <button type="button" className="btn btn-primary wide" onClick={() => goStep('design')}>
+                Continue to design
+              </button>
+            </>
+          )}
+
+          {step === 'design' && (
+            <Creator
+              evo={profile.evo}
+              sceneId={state.forecast.envId}
+              lastNight={`Last night: ${state.lastNight.name} (night ${state.lastNight.night}). Some events last several nights.`}
+              draft={draft}
+              onChange={setDraft}
+              forecast={state.forecast.text}
+              busy={busy}
+              error={error}
+              onNext={() => void runTrial()}
+            />
+          )}
+
+          {step === 'test' &&
+            (trial ? (
+              <ReportView
+                report={trial}
+                practice
+                onApplySuggestion={() => applySuggestion(trial)}
+                onPrimary={() => goStep('release')}
+                primaryLabel="Next: release"
+                onBack={() => goStep('design')}
+                backLabel="Back to design"
+              />
+            ) : (
+              <section className="panel">
+                <p className="hint" role="status">
+                  Running a practice night…
+                </p>
+                {error && (
+                  <p className="error" role="alert">
+                    {error}
+                  </p>
+                )}
+              </section>
+            ))}
+
+          {step === 'release' && (
+            <section className="panel" aria-label="Release">
+              <p className="eyebrow">Ready to release</p>
+              <Stage envId={state.forecast.envId}>
+                <CreatureSprite dna={spriteDna({ dna: draft.dna, evo: profile.evo })} evo={profile.evo} diet={draft.diet} name={draft.name} width={192} />
+              </Stage>
+              <h2 className="headline">{draft.name}</h2>
+              <p className="forecast">Tonight: {state.forecast.text}</p>
+              <p className="story">At 00:00 UTC every species in the ecosystem fights to survive. You can still tweak your species until then.</p>
+              {error && (
+                <p className="error" role="alert">
+                  {error}
+                </p>
+              )}
+              <div className="actions">
+                <button type="button" className="btn btn-ghost" onClick={() => goStep('design')}>
+                  Back to design
+                </button>
+                <button type="button" className="btn btn-primary" onClick={() => void release()} disabled={busy || !dnaValid}>
+                  Release into the wild
+                </button>
+              </div>
+            </section>
+          )}
+        </>
+      )}
+
+      {view === 'hall' && hall && <Hall hall={hall} />}
+
+      {view === 'watch' && watch && (
+        <ReportView
+          report={watch.report}
+          practice={false}
+          spectator
+          eyebrow={
+            watch.sample
+              ? "Sample night: no real night has been played yet. Here is how one looks."
+              : `Last night's star: ${watch.star.name} (${watch.star.wild ? 'wild' : `u/${watch.star.owner}`})`
+          }
+          onApplySuggestion={() => undefined}
+          onPrimary={() => {
+            sfx('click');
+            setView(viewBeforeHall);
+          }}
+          primaryLabel="Back to the game"
+        />
+      )}
+
+      {view === 'released' && (
+        <>
+          <section className="panel">
+            <p className="eyebrow">Released</p>
+            <h2 className="headline">{state.entry?.name ?? draft.name} is out there</h2>
+            <p className="story">The night runs at 00:00 UTC. Come back tomorrow to read what happened to your lineage.</p>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                sfx('click');
+                setStep('design');
+                setView('play');
+              }}
+            >
+              Tweak it before midnight
+            </button>
+          </section>
+          {profile.hasPlayed && <EvolutionPanel profile={profile} busy={busy} onEvolve={evolve} />}
+          <Ecosystem players={state.ecosystem} />
+        </>
+      )}
+    </main>
+  );
+}

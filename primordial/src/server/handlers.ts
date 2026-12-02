@@ -1,0 +1,61 @@
+import { addDays, type GameService } from '../shared/game';
+
+export interface HandlerResponse {
+  status: number;
+  json: unknown;
+}
+
+const unauthenticated: HandlerResponse = { status: 401, json: { error: 'Log in to Reddit to play' } };
+
+/** Framework-free request handlers. The Express wiring in index.ts only forwards to these. */
+export function createHandlers(game: GameService) {
+  return {
+    async state(user: string | null): Promise<HandlerResponse> {
+      if (!user) return unauthenticated;
+      return { status: 200, json: await game.state(user) };
+    },
+    async trial(user: string | null, body: unknown): Promise<HandlerResponse> {
+      if (!user) return unauthenticated;
+      const result = await game.trial(user, (body ?? {}) as Record<string, unknown> as never);
+      return result.ok ? { status: 200, json: result.value } : { status: 400, json: { error: result.error } };
+    },
+    async release(user: string | null, body: unknown): Promise<HandlerResponse> {
+      if (!user) return unauthenticated;
+      const result = await game.release(user, (body ?? {}) as Record<string, unknown> as never);
+      return result.ok ? { status: 200, json: { species: result.value } } : { status: 400, json: { error: result.error } };
+    },
+    /** The last night as a spectator. Public and read-only: no login needed. */
+    async spectate(): Promise<HandlerResponse> {
+      return { status: 200, json: await game.spectate() };
+    },
+    async share(user: string | null): Promise<HandlerResponse> {
+      if (!user) return unauthenticated;
+      const result = await game.share(user);
+      return result.ok ? { status: 200, json: { ok: true } } : { status: 400, json: { error: result.error } };
+    },
+    /** Public snapshot for the feed card. No login needed: it holds no player data. */
+    async summary(): Promise<HandlerResponse> {
+      return { status: 200, json: await game.summary() };
+    },
+    /** The Chronicle text for yesterday's night (for previews). */
+    async chronicle(): Promise<HandlerResponse> {
+      const text = await game.chronicle(addDays(game.today(), -1));
+      return text ? { status: 200, json: text } : { status: 404, json: { error: 'No finished night yet' } };
+    },
+    /** For the daily scheduler: posts yesterday's Chronicle once. */
+    async postChronicle(): Promise<HandlerResponse> {
+      const result = await game.postChronicle();
+      return result.ok ? { status: 200, json: result.value } : { status: 400, json: { error: result.error } };
+    },
+    async hall(user: string | null): Promise<HandlerResponse> {
+      if (!user) return unauthenticated;
+      return { status: 200, json: await game.hall() };
+    },
+    async evolve(user: string | null, body: unknown): Promise<HandlerResponse> {
+      if (!user) return unauthenticated;
+      const trait = typeof body === 'object' && body !== null ? (body as Record<string, unknown>).trait : undefined;
+      const result = await game.evolve(user, trait);
+      return result.ok ? { status: 200, json: { profile: result.value } } : { status: 400, json: { error: result.error } };
+    },
+  };
+}

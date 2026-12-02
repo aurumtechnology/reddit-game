@@ -1,0 +1,69 @@
+export type Diet = 'plants' | 'meat' | 'scavenger';
+
+export interface Dna {
+  size: number;
+  speed: number;
+  armor: number;
+  senses: number;
+}
+
+/** Evolution levels earned by surviving nights. Added on top of the 10 designer points. */
+export interface Evo {
+  size: number;
+  speed: number;
+  armor: number;
+  senses: number;
+  fertility: number;
+  endurance: number;
+}
+
+export interface Species {
+  id: string;
+  name: string;
+  owner: string; // Reddit username, or 'wild' for NPC species
+  dna: Dna;
+  evo?: Evo;
+  diet: Diet;
+  wild: boolean;
+  shielded?: boolean; // first species of a player: predators hit it less
+}
+
+export interface Environment {
+  id: string;
+  name: string;
+  blurb: string;
+  plants: number; // multiplier on plant supply
+  chill: number; // extra upkeep for small bodies
+  predation: number; // multiplier on kill chance
+  hazard: number; // extra mortality for low armor
+  nights: number; // how many nights in a row this event lasts
+  rare?: boolean; // catastrophes and golden ages
+}
+
+export type SimEventKind = 'extinct' | 'boom' | 'crash';
+
+export interface SimEvent {
+  step: number;
+  kind: SimEventKind;
+  speciesId: string;
+}
+
+export interface SpeciesResult {
+  id: string;
+  start: number;
+  end: number;
+  peak: number;
+  series: number[]; // population after each step, index 0 = start
+  eatenTotal: number;
+  eatenBy: Record<string, number>; // predator id -> kills of this species
+  extinctAt: number | null;
+  survived: boolean;
+}
+
+export interface SimResult {
+  env: Environment;
+  steps: number;
+  order: string[];
+  results: Record<string, SpeciesResult>;
+  events: SimEvent[];
+}

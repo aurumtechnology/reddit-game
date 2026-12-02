@@ -1,0 +1,46 @@
+# Primordial: submission description (Devpost)
+
+> Edit before submitting: keep only the claims that work in the app you uploaded to Reddit. Lines marked **(only if it works on Reddit)** depend on Devvit features that were drafted but not yet verified.
+
+## Tagline
+**Design a creature. Reddit's ecosystem decides if it lives.**
+
+## What it is
+Primordial is a daily pixel-art evolution game that lives in a Reddit post. Every day you design one species (10 DNA points over Size, Speed, Armor and Senses, plus a diet) and release it into your subreddit's shared ecosystem. At 00:00 UTC every species, yours, other players' and a few clearly marked wild ones, competes for survival. In the morning you read what happened: a population chart, a short story in the voice of a nature documentary, who ate whom, and a result card you can paste into a comment.
+
+## How to judge it in two minutes
+1. **Press "Watch last night"** at the top. You see a full night report without waiting: the reveal, the result card, the chart race, the story and the Daily Gazette. (If no real night has been played yet, you get a clearly labelled sample night.)
+2. **Press "Quick start", then "Next: practice night".** A practice night runs under tonight's forecast (which can be wrong) so you can iterate.
+3. **Open "Hall of Fame"** for the Daily Gazette, leaderboards and the museum of fossils.
+4. Everything fits a phone screen, and sound is optional (8-bit, off by default).
+
+## Delightful UX
+- Three clear steps: **Design, Test, Release** (plus an optional **Evolve** step when you have points). One panel at a time, no walls of text, three short tips on first play.
+- "Quick start" and a random-name button get you into a game in ten seconds.
+- Every creature is a pixel sprite drawn from its DNA, so your design is visible instantly. Evolution shows on the sprite (gold stars, eggs, a heart).
+- One result card per night: creature, verdict, trend, streak, rival, and a single next step.
+
+## Polish
+- Pixel-art everywhere, on a fixed palette, with whole-pixel scaling and no blur.
+- Server-validated rules: the client cannot grant itself DNA, levels or results. The simulation is deterministic, so the same night always gives the same result.
+- A balance gate in the test suite keeps every diet and specialty viable, so no single build wins.
+- Reduced-motion support, keyboard-friendly buttons, clear error messages, a species-name filter.
+
+## Reddit-y
+- One shared ecosystem per subreddit: your species is named by you and eaten by u/someone else.
+- A story for every night that names real rivals, a Daily Gazette that turns the night into a headline people can argue about, and a result card made for comments.
+- **(only if it works on Reddit)** Flair "Dynasty N" after each night, a "Post as comment" button, your Snoovatar on the result card, a daily Chronicle post and a live feed card with tonight's forecast and a countdown to the night.
+
+## Daily Content
+- **20 events** with their own pixel backdrops: some last several nights (ice age, drought), the same event never repeats back to back, and rare ones (the Great Dying, volcanic winter, a golden age) are spaced out.
+- A forecast with a stated chance, so each day is a decision with risk.
+- Surviving earns evolution points and sometimes a free mutation, so a dynasty grows; extinction leaves a fossil in the museum.
+- A narrator with 150+ lines, including lines for every event, and a Daily Gazette written from the night's results.
+
+## Built with
+Devvit Web, React, TypeScript and Redis. All game rules live in plain TypeScript with automated tests (simulation, balance, game rules, narrator, sprites).
+
+## Links (add before submitting)
+- App listing: developers.reddit.com/apps/<your-app-name>
+- Demo post: the public test subreddit and post link
+- Video (optional, under one minute) and public repository (optional)

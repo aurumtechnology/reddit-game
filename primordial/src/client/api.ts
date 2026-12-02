@@ -1,0 +1,59 @@
+import type { EvoTrait } from '../shared/evolution';
+import type { GameState, Hall, Profile, Report, Spectate, TrialResult } from '../shared/game';
+import type { Diet, Dna } from '../shared/types';
+
+export interface SpeciesDraft {
+  name: string;
+  dna: Dna;
+  diet: Diet;
+}
+
+const DEV_USER_KEY = 'primordial-user';
+
+export function getDevUser(): string {
+  return (import.meta.env.DEV && localStorage.getItem(DEV_USER_KEY)) || 'you';
+}
+
+export function setDevUser(user: string): void {
+  localStorage.setItem(DEV_USER_KEY, user);
+}
+
+async function call<T>(path: string, body?: unknown): Promise<T> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  // Only the local dev server reads this; on Reddit the user comes from the platform.
+  if (import.meta.env.DEV) headers['X-Dev-User'] = getDevUser();
+  const res = await fetch(path, {
+    method: body === undefined ? 'GET' : 'POST',
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const json = (await res.json()) as T & { error?: string };
+  if (!res.ok) throw new Error(json.error ?? `Request failed (${res.status})`);
+  return json;
+}
+
+export const api = {
+  state: () => call<GameState>('/api/state'),
+  trial: (draft: SpeciesDraft) => call<TrialResult>('/api/trial', draft),
+  release: (draft: SpeciesDraft) => call<{ species: unknown }>('/api/release', draft),
+  evolve: (trait: EvoTrait) => call<{ profile: Profile }>('/api/evolve', { trait }),
+  hall: () => call<Hall>('/api/hall'),
+  share: () => call<{ ok: boolean }>('/api/share', {}),
+  summary: () => call<Summary>('/api/summary'),
+  spectate: () => call<Spectate>('/api/spectate'),
+  dev: {
+    advance: () => call<{ today: string }>('/api/dev/advance', {}),
+    seed: () => call<{ seeded: number }>('/api/dev/seed', {}),
+    reset: () => call<{ ok: boolean }>('/api/dev/reset', {}),
+  },
+};
+
+export interface Summary {
+  today: string;
+  forecast: { envId: string; chance: number; text: string };
+  species: number;
+  nextNightAt: string;
+  lastNight: { name: string; night: number };
+}
+
+export type { GameState, Report, TrialResult };
