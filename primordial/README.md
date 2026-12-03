@@ -7,7 +7,7 @@ Primordial is a daily pixel-art evolution game built for Reddit's *Game of the D
 ## For judges: a 2-minute tour
 
 1. Press **Watch last night** at the top. You see a full night report without waiting for midnight: the reveal, the result card, the chart race, the story and the Daily Gazette. If no real night has been played yet, it shows a clearly labelled sample night.
-2. Press **Quick start**, then **Next: practice night** to see a practice night under tonight's forecast. Then **Next: release**.
+2. Press **Smart start** (it tries six builds against tonight's forecast and picks the best), then **Next: practice night** to see a practice night under tonight's forecast. Then **Next: release**.
 3. Open **Hall of Fame** for the Gazette, leaderboards and the museum of fossils.
 
 Everything fits a phone screen. Sound is optional and off by default.
@@ -16,7 +16,7 @@ Everything fits a phone screen. Sound is optional and off by default.
 
 A night is a short path: **Evolve** (only when you have points) → **Design** → **Test** → **Release**.
 
-1. **Design:** spread **10 DNA points** over four traits: Size, Speed, Armor, Senses. Pick a diet: Plants, Meat or Scavenger. Name your species (or roll a random name). "Quick start" fills it in for you.
+1. **Design:** spread **10 DNA points** over four traits: Size, Speed, Armor, Senses. Pick a diet: Plants, Meat or Scavenger. Name your species (or roll a random name). "Smart start" fills it in with a build that should survive tonight.
 2. **Test:** a practice night shows how your species would do against tonight's ecosystem, **under the forecast, which can be wrong**. Tweak and test as often as you like.
 3. **Release:** enter tonight. You can still tweak until midnight UTC.
 4. **Morning:** come back for your report. Survived? Your dynasty grows and you earn an evolution point. Extinct? You get a fossil and a one-tap suggestion for what to change.
@@ -51,7 +51,7 @@ The morning report replays the night as a little pixel world: creatures of every
 
 ## Nemesis and revenge
 
-The game remembers who eats whom. The player who has eaten the most of your species (at least 20) becomes your **nemesis**: the Design step shows them with their latest species, so you can plan a counter. Eat 20 of theirs in one night for a **revenge** and a bonus evolution point. The Hall of Fame lists the **top feuds**.
+The game remembers who eats whom. The player who has eaten the most of your species (at least 10) becomes your **nemesis**: the Design step shows them with their latest species, so you can plan a counter. Eat 10 of theirs in one night, or survive a night in which their species goes extinct, for a **revenge** and a bonus evolution point. The Hall of Fame lists the **top feuds**.
 
 ## Creature variety
 
@@ -59,7 +59,13 @@ Each creature gets a skin pattern from its name (stripes, spots or a band) and t
 
 ## Daily Gazette and narrator
 
-Every night has a **Daily Gazette**: a headline picked from the results (a mass extinction, one trait ruling the night, a species surviving dozens of bites...) and seven numbers (survival rate, popular diet, best trait, biggest boom and crash, species of the night, terror of the night). The narrator writes the story from a bank of 150+ lines, including three for each event, and never repeats a sentence in one report.
+Every night has a **Daily Gazette**: a headline picked from the results (a mass extinction, one trait ruling the night, a species surviving dozens of bites...) and seven numbers (survival rate, popular diet, best trait, biggest boom and crash, species of the night, terror of the night). The narrator writes the story from a bank of 250+ lines, including five for each event plus a line for the night's weather. It never repeats a sentence in one report and avoids the ones you read in the last few nights.
+
+## Seasons, community goal, player cards, picture card
+Every week is a **season**: each night scores points (1 for taking part, 10 for surviving, up to 10 for hunting, 5 for a revenge). The Hall of Fame and the "Released" screen show the standings and last week's champion, so new players can win from day one. A **community goal** asks everyone together to survive a number of nights that week (15, or 4 per player who took part). Tap any u/name to open that player's **card** (species, dynasty, crowns, fossils, nemesis). **Smart start** works once a day; "Random" is always available. "Save as picture" draws the result card as a PNG.
+
+## Event knowledge, weather and ascension
+Events that last several nights say so ("night 2 of 3") and the forecast is certain while they go on. Four nights in ten add weather (bright moon, strong wind...) that nudges the numbers. Rare events (the Great Dying, volcanic winter, a golden age) are announced a day ahead with a chance, and sometimes the omen is a false alarm. After a lineage earns all 10 evolution points it can **ascend**: levels reset, two points come back and the species wears a golden crown for good (up to 5; the Hall of Fame has a "Most ascended" board).
 
 ## Hall of Fame
 

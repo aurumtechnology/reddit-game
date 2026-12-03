@@ -45,6 +45,11 @@ function Splash() {
           <li>
             <span className="hint">Tonight</span> {summary.forecast.text}
           </li>
+          {summary.omen && (
+            <li>
+              <span className="hint">Omen for tomorrow</span> {summary.omen.name} ({summary.omen.chance}%)
+            </li>
+          )}
           <li>
             <span className="hint">In the ecosystem</span> {summary.species} species
           </li>

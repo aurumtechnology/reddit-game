@@ -79,8 +79,52 @@ export function nightInfoForDate(dateKey: string): NightInfo {
   return schedule[index] as NightInfo;
 }
 
+/** Weather on top of the event. Each is a small tweak, so the event still decides the night. */
+interface Modifier {
+  id: string;
+  label: string;
+  plants: number; // multiplier
+  predation: number; // multiplier
+  chill: number; // added
+  hazard: number; // added
+}
+
+export const MODIFIERS: readonly Modifier[] = [
+  { id: 'moon', label: 'bright moon', plants: 1, predation: 1.1, chill: 0, hazard: 0 },
+  { id: 'overcast', label: 'overcast sky', plants: 0.92, predation: 0.95, chill: 0, hazard: 0 },
+  { id: 'humid', label: 'humid air', plants: 1.1, predation: 1, chill: 0, hazard: 0 },
+  { id: 'wind', label: 'strong wind', plants: 1, predation: 1, chill: 0.15, hazard: 0.1 },
+  { id: 'warm', label: 'warm night', plants: 1, predation: 1, chill: -0.15, hazard: 0 },
+];
+
+/** Four nights in ten have weather. Deterministic from the date. */
+export function modifierForDate(dateKey: string): Modifier | null {
+  const rng = mulberry32(hashSeed(`weather:${dateKey}`));
+  if (rng() >= 0.4) return null;
+  return MODIFIERS[Math.floor(rng() * MODIFIERS.length)] as Modifier;
+}
+
+function withModifier(env: Environment, m: Modifier | null): Environment {
+  if (!m) return env;
+  return {
+    ...env,
+    plants: env.plants * m.plants,
+    predation: env.predation * m.predation,
+    chill: Math.max(0, env.chill + m.chill),
+    hazard: Math.max(0, env.hazard + m.hazard),
+    modifier: { id: m.id, label: m.label },
+  };
+}
+
+/** The environment of a night: the event plus the weather of that date. */
 export function environmentForDate(dateKey: string): Environment {
-  return nightInfoForDate(dateKey).env;
+  return withModifier(nightInfoForDate(dateKey).env, modifierForDate(dateKey));
+}
+
+function shiftDay(dateKey: string, days: number): string {
+  const d = new Date(`${dateKey}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
 }
 
 export interface Forecast {
@@ -95,7 +139,14 @@ export interface Forecast {
  * player has to take a risk. Deterministic from the date.
  */
 export function forecastForDate(dateKey: string): Forecast {
-  const real = environmentForDate(dateKey);
+  const weather = modifierForDate(dateKey);
+  const suffix = weather ? ` · ${weather.label}` : '';
+  // An event that is still going is not a guess: it simply continues.
+  const prev = nightInfoForDate(shiftDay(dateKey, -1));
+  if (prev.night < prev.total) {
+    return { envId: prev.env.id, chance: 100, text: `${prev.env.name} continues (night ${prev.night + 1} of ${prev.total})${suffix}` };
+  }
+  const real = nightInfoForDate(dateKey).env;
   const rng = mulberry32(hashSeed(`forecast:${dateKey}`));
   const chance = 55 + Math.floor(rng() * 36); // 55..90
   let shown = real;
@@ -103,13 +154,38 @@ export function forecastForDate(dateKey: string): Forecast {
     const others = NORMAL.filter((e) => e.id !== real.id);
     shown = others[Math.floor(rng() * others.length)] as Environment;
   }
-  return { envId: shown.id, chance, text: `${chance}% chance: ${shown.name}` };
+  return { envId: shown.id, chance, text: `${chance}% chance: ${shown.name}${suffix}` };
 }
 
-/** The environment the forecast names. Practice nights use this one, because it can be wrong. */
+/** The environment the forecast names, with the night's weather. Practice nights use this one, because it can be wrong. */
 export function forecastEnvironment(dateKey: string): Environment {
   const f = forecastForDate(dateKey);
-  return ENVIRONMENTS.find((e) => e.id === f.envId) as Environment;
+  return withModifier(ENVIRONMENTS.find((e) => e.id === f.envId) as Environment, modifierForDate(dateKey));
+}
+
+export interface Omen {
+  envId: string;
+  name: string;
+  chance: number; // 0..100
+}
+
+/**
+ * The omen shown the day BEFORE `dateKey`: rare events (catastrophes and golden ages) are announced a day ahead, so
+ * players can prepare. It is not certain: a real one is announced 85% of the time, and now and then there is a false alarm.
+ */
+export function omenForDate(dateKey: string): Omen | null {
+  const info = nightInfoForDate(dateKey);
+  const rng = mulberry32(hashSeed(`omen:${dateKey}`));
+  if (info.env.rare) {
+    // Announced before the first night of the event only.
+    if (info.night !== 1) return null;
+    return rng() < 0.85 ? { envId: info.env.id, name: info.env.name, chance: 60 + Math.floor(rng() * 31) } : null;
+  }
+  if (rng() < 0.06) {
+    const decoy = RARE[Math.floor(rng() * RARE.length)] as Environment;
+    return { envId: decoy.id, name: decoy.name, chance: 35 + Math.floor(rng() * 21) };
+  }
+  return null;
 }
 
 export function utcDateKey(date: Date): string {

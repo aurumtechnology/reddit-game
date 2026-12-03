@@ -1,5 +1,5 @@
 import type { EvoTrait } from '../shared/evolution';
-import type { GameState, Hall, Profile, Report, Spectate, TrialResult } from '../shared/game';
+import type { GameState, Hall, PlayerCard as PlayerCardData, Profile, Report, Spectate, TrialResult } from '../shared/game';
 import type { Diet, Dna } from '../shared/types';
 
 export interface SpeciesDraft {
@@ -37,6 +37,9 @@ export const api = {
   trial: (draft: SpeciesDraft) => call<TrialResult>('/api/trial', draft),
   release: (draft: SpeciesDraft) => call<{ species: unknown }>('/api/release', draft),
   evolve: (trait: EvoTrait) => call<{ profile: Profile }>('/api/evolve', { trait }),
+  ascend: () => call<{ profile: Profile }>('/api/ascend', {}),
+  smartStart: () => call<SpeciesDraft>('/api/smartstart', {}),
+  player: (user: string) => call<PlayerCardData>(`/api/player?user=${encodeURIComponent(user)}`),
   hall: () => call<Hall>('/api/hall'),
   share: () => call<{ ok: boolean }>('/api/share', {}),
   summary: () => call<Summary>('/api/summary'),
@@ -53,7 +56,8 @@ export interface Summary {
   forecast: { envId: string; chance: number; text: string };
   species: number;
   nextNightAt: string;
-  lastNight: { name: string; night: number };
+  omen: GameState['omen'];
+  lastNight: { name: string; night: number; total: number };
 }
 
 export type { GameState, Report, TrialResult };

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { DIETS, randomBuild, TOTAL_DNA, TRAITS } from '../shared/dna';
+import { DIETS, TOTAL_DNA, TRAITS } from '../shared/dna';
 import { randomName } from '../shared/names';
 import type { Diet, Dna, Evo } from '../shared/types';
 import type { SpeciesDraft } from './api';
@@ -29,13 +29,22 @@ interface Props {
   /** Goes on to the practice night. */
   onNext: () => void;
   evo: Evo;
+  crowns: number;
   /** Environment id of tonight's forecast, drawn as the backdrop. */
   sceneId: string;
   /** A reminder of what was on last night, since some events last several nights. */
   lastNight: string;
+  /** A warning about a rare event announced for the night after tonight, if any. */
+  omen: string | null;
+  /** Picks a build that does well under tonight's forecast. */
+  onQuickStart: () => void;
+  /** Smart start works once a day. */
+  smartUsed: boolean;
+  /** A plain random build, as often as you like. */
+  onRandom: () => void;
 }
 
-export function Creator({ draft, onChange, forecast, busy, error, onNext, evo, sceneId, lastNight }: Props) {
+export function Creator({ draft, onChange, forecast, busy, error, onNext, evo, crowns, sceneId, lastNight, omen, onQuickStart, smartUsed, onRandom }: Props) {
   const [diceCount, setDiceCount] = useState(1);
   const used = TRAITS.reduce((sum, t) => sum + draft.dna[t], 0);
   const left = TOTAL_DNA - used;
@@ -46,12 +55,6 @@ export function Creator({ draft, onChange, forecast, busy, error, onNext, evo, s
     onChange({ ...draft, dna: { ...draft.dna, [trait]: next } });
   };
 
-  const quickStart = () => {
-    const seed = Date.now() % 1_000_000;
-    const build = randomBuild(seed);
-    onChange({ name: randomName(seed + 1), dna: build.dna, diet: build.diet });
-  };
-
   const rollName = () => {
     setDiceCount((c) => c + 1);
     onChange({ ...draft, name: randomName(Date.now() % 1_000_000 + diceCount) });
@@ -60,7 +63,7 @@ export function Creator({ draft, onChange, forecast, busy, error, onNext, evo, s
   return (
     <section className="panel" aria-label="Species designer">
       <Stage envId={sceneId}>
-        <CreatureSprite dna={spriteDna({ dna: draft.dna, evo })} evo={evo} diet={draft.diet} name={draft.name || 'creature'} width={224} />
+        <CreatureSprite dna={spriteDna({ dna: draft.dna, evo })} evo={evo} crowns={crowns} diet={draft.diet} name={draft.name || 'creature'} width={224} />
       </Stage>
 
       <div className="name-row">
@@ -124,6 +127,11 @@ export function Creator({ draft, onChange, forecast, busy, error, onNext, evo, s
 
       <p className="forecast">Tonight: {forecast}</p>
       <p className="hint">{lastNight}</p>
+      {omen && (
+        <p className="omen" role="status">
+          {omen}
+        </p>
+      )}
       {error && (
         <p className="error" role="alert">
           {error}
@@ -131,8 +139,11 @@ export function Creator({ draft, onChange, forecast, busy, error, onNext, evo, s
       )}
 
       <div className="actions">
-        <button type="button" className="btn btn-ghost" onClick={quickStart} disabled={busy}>
-          Quick start
+        <button type="button" className="btn btn-ghost" onClick={onQuickStart} disabled={busy || smartUsed} title="Tries six builds against tonight's forecast and picks the best. Once a day.">
+          {smartUsed ? 'Smart start (used today)' : 'Smart start'}
+        </button>
+        <button type="button" className="btn btn-ghost" onClick={onRandom} disabled={busy}>
+          Random
         </button>
         <button type="button" className="btn btn-primary" onClick={onNext} disabled={busy || left !== 0}>
           Next: practice night

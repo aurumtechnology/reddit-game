@@ -28,7 +28,7 @@ function blank(): Grid {
  * `seed` (for example a hash of the species name) picks a skin pattern; traits add a tail (speed),
  * a dorsal fin (fast and unarmored), a horn (big) and a leaf (plant eaters).
  */
-export function makeSprite(dna: Dna, diet: Diet, evo?: Evo, seed = 0): Grid {
+export function makeSprite(dna: Dna, diet: Diet, evo?: Evo, seed = 0, crowns = 0): Grid {
   const g = blank();
   const set = (x: number, y: number, v: number) => {
     if (x >= 0 && x < SPRITE_W && y >= 0 && y < SPRITE_H) (g[y] as number[])[x] = v;
@@ -194,6 +194,19 @@ export function makeSprite(dna: Dna, diet: Diet, evo?: Evo, seed = 0): Grid {
     const ly = topY(lx);
     open(lx, ly - 1, LINE);
     for (const [dx, dy] of [[1, -2], [2, -2], [1, -3]] as const) open(lx + dx, ly + dy, LEAF);
+  }
+
+  // A golden crown for a lineage that has ascended; gems for the second and third crown.
+  if (crowns > 0) {
+    const kx = cx - Math.round(rx * 0.35);
+    const ky = topY(kx) - 1;
+    for (const dx of [-2, -1, 0, 1, 2]) open(kx + dx, ky, ACCENT);
+    for (const dx of [-2, 0, 2]) open(kx + dx, ky - 1, ACCENT);
+    if (crowns >= 2) open(kx, ky, HEART);
+    if (crowns >= 3) {
+      open(kx - 2, ky - 1, HEART);
+      open(kx + 2, ky - 1, HEART);
+    }
   }
 
   // Evolution marks. Stars and eggs only use empty pixels, so they never damage the body.

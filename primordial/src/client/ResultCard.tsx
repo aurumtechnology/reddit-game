@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { spriteDna } from '../shared/evolution';
 import type { Report } from '../shared/game';
 import { CreatureSprite } from './CreatureSprite';
+import { renderCardPng } from './cardImage';
 import { Stage } from './Stage';
 
 interface Props {
@@ -33,6 +34,21 @@ export function ResultCard({ report, chips, streak, snoovatarUrl, onShare }: Pro
     }
   };
 
+  const download = async () => {
+    const blob = await renderCardPng(report, streak);
+    if (!blob) {
+      setNote('Could not draw the picture here');
+      return;
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `primordial-${report.dayKey}.png`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setNote('Picture saved');
+  };
+
   const share = async () => {
     if (!onShare) return;
     setNote('Posting…');
@@ -47,7 +63,7 @@ export function ResultCard({ report, chips, streak, snoovatarUrl, onShare }: Pro
   return (
     <section className="result-card" aria-label="Result card">
       <Stage envId={report.env.id} small>
-        <CreatureSprite dna={spriteDna(species)} evo={species.evo} diet={species.diet} name={species.name} width={128} />
+        <CreatureSprite dna={spriteDna(species)} evo={species.evo} crowns={species.crowns} diet={species.diet} name={species.name} width={128} />
         <div className="verdict-col">
           <p className={`verdict verdict-${fate.kind}`}>{VERDICT[fate.kind]}</p>
           {snoovatarUrl && <img className="snoo" src={snoovatarUrl} alt="Your Reddit avatar" width={48} height={48} />}
@@ -77,6 +93,9 @@ export function ResultCard({ report, chips, streak, snoovatarUrl, onShare }: Pro
         )}
         <button type="button" className="btn btn-ghost" onClick={() => void copy()}>
           Copy result card
+        </button>
+        <button type="button" className="btn btn-ghost" onClick={() => void download()}>
+          Save as picture
         </button>
       </div>
       {note && (

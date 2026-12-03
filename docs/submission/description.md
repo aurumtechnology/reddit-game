@@ -10,13 +10,13 @@ Primordial is a daily pixel-art evolution game that lives in a Reddit post. Ever
 
 ## How to judge it in two minutes
 1. **Press "Watch last night"** at the top. You see a full night report without waiting: the reveal, the result card, the chart race, the story and the Daily Gazette. (If no real night has been played yet, you get a clearly labelled sample night.)
-2. **Press "Quick start", then "Next: practice night".** A practice night runs under tonight's forecast (which can be wrong) so you can iterate.
+2. **Press "Smart start", then "Next: practice night".** A practice night runs under tonight's forecast (which can be wrong) so you can iterate.
 3. **Open "Hall of Fame"** for the Daily Gazette, leaderboards and the museum of fossils.
 4. Everything fits a phone screen, and sound is optional (8-bit, off by default).
 
 ## Delightful UX
 - Three clear steps: **Design, Test, Release** (plus an optional **Evolve** step when you have points). One panel at a time, no walls of text, three short tips on first play.
-- "Quick start" and a random-name button get you into a game in ten seconds.
+- "Smart start" tries six builds against tonight's forecast and fills in the best one, so a new player gets a good start in ten seconds.
 - Every creature is a pixel sprite drawn from its DNA, so your design is visible instantly. Evolution shows on the sprite (gold stars, eggs, a heart).
 - One result card per night: creature, verdict, trend, streak, rival, and a single next step.
 - **The night is replayed as a pixel diorama:** creatures of every species wander the backdrop of the event, hunters lunge at prey, and a skull marks each extinction. You watch your species fight for its life instead of reading a number.
@@ -30,15 +30,17 @@ Primordial is a daily pixel-art evolution game that lives in a Reddit post. Ever
 
 ## Reddit-y
 - Shared ecosystems of up to 40 players ("regions"): your species is named by you and eaten by u/someone you actually share the night with, so rivalries are personal.
-- **Nemesis and revenge:** the game remembers who eats whom. Your nemesis is shown with their latest species so you can plan a counter, and eating 20 of theirs in a night earns a revenge bonus. The Hall of Fame lists the top feuds.
+- **Nemesis and revenge:** the game remembers who eats whom. Your nemesis is shown with their latest species so you can plan a counter, and eating 10 of theirs in a night, or outliving them when their species dies out, earns a revenge bonus. The Hall of Fame lists the top feuds.
 - A story for every night that names real rivals, a Daily Gazette that turns the night into a headline people can argue about, and a result card made for comments.
 - **(only if it works on Reddit)** Flair "Dynasty N" after each night, a "Post as comment" button, your Snoovatar on the result card, a daily Chronicle post and a live feed card with tonight's forecast and a countdown to the night.
 
 ## Daily Content
 - **20 events** with their own pixel backdrops: some last several nights (ice age, drought), the same event never repeats back to back, and rare ones (the Great Dying, volcanic winter, a golden age) are spaced out.
-- A forecast with a stated chance, so each day is a decision with risk.
+- A forecast with a stated chance, so each day is a decision with risk. Multi-night events are announced as "night 2 of 3", rare catastrophes get a day-ahead omen (sometimes false), and weather nudges the numbers.
+- **Weekly seasons** with standings and a champion, a **community goal** the whole ecosystem works on together, tappable **player cards**, and a result card you can save as a **PNG**.
+- After all 10 evolution points, a lineage can **ascend** and earn a golden crown, so there is always a next goal.
 - Surviving earns evolution points and sometimes a free mutation, so a dynasty grows; extinction leaves a fossil in the museum.
-- A narrator with 150+ lines, including lines for every event, and a Daily Gazette written from the night's results.
+- A narrator with 250+ lines, including lines for every event and the night's weather, that avoids repeating what you read lately, and a Daily Gazette written from the night's results.
 
 ## Built with
 Devvit Web, React, TypeScript and Redis. All game rules live in plain TypeScript with automated tests (simulation, balance, game rules, narrator, sprites).

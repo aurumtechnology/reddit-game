@@ -1,5 +1,5 @@
 import { evoTotal } from './evolution';
-import { ENV_LINES, fill, LINES } from './lines';
+import { ENV_LINES, fill, LINES, MODIFIER_LINES } from './lines';
 import type { Vars } from './lines';
 import { hashSeed, mulberry32, pick } from './rng';
 import type { Dna, SimResult, Species } from './types';
@@ -98,11 +98,20 @@ export interface StoryInput {
   all: Species[];
   fate: Fate;
   seedKey: string; // e.g. the date, so the same night always reads the same
+  /** Ids of sentences this player read recently: they are skipped while fresh ones exist. */
+  avoid?: ReadonlySet<string>;
 }
 
 export interface Story {
   headline: string;
   lines: string[];
+  /** Ids of the sentence templates used, so the caller can remember them. */
+  templates?: string[];
+}
+
+/** A short stable id for a sentence template. */
+export function templateId(template: string): string {
+  return hashSeed(template).toString(36);
 }
 
 function owner(s: Species | undefined): string {
@@ -123,10 +132,22 @@ export function writeStory(input: StoryInput): Story {
   const end = Math.round(result.end);
   const peak = Math.round(result.peak);
   const used = new Set<string>();
+  const usedIds: string[] = [];
+  const avoid = input.avoid ?? new Set<string>();
+  // Prefer sentences this player has not read lately; fall back to all of them when everything was seen.
+  const choose = (templates: readonly string[]): string => {
+    const fresh = templates.filter((t) => !avoid.has(templateId(t)));
+    return pick(rng, fresh.length > 0 ? fresh : templates);
+  };
   const say = (templates: readonly string[], vars: Vars): string => {
-    let text = fill(pick(rng, templates), vars);
-    for (let i = 0; i < 8 && used.has(text); i++) text = fill(pick(rng, templates), vars);
+    let template = choose(templates);
+    let text = fill(template, vars);
+    for (let i = 0; i < 8 && used.has(text); i++) {
+      template = choose(templates);
+      text = fill(template, vars);
+    }
     used.add(text);
+    usedIds.push(templateId(template));
     return text;
   };
 
@@ -156,11 +177,17 @@ export function writeStory(input: StoryInput): Story {
 
   // A flavor line for the night's event, then one note about evolution or the beginner shield.
   lines.push(say(ENV_LINES[sim.env.id] ?? (ENV_LINES.calm as string[]), base));
+  const weather = sim.env.modifier ? MODIFIER_LINES[sim.env.modifier.id] : undefined;
+  if (weather) lines.push(say(weather, base));
   const levels = evoTotal(mine.evo);
   if (levels > 0) lines.push(say(LINES.evolved, { ...base, levels }));
   else if (mine.shielded) lines.push(say(LINES.shield, base));
 
-  return { headline: pick(rng, LINES.headline[fate.kind]), lines };
+  const headlines = LINES.headline[fate.kind];
+  const fresh = headlines.filter((h) => !avoid.has(templateId(h)));
+  const headline = pick(rng, fresh.length > 0 ? fresh : headlines);
+  usedIds.push(templateId(headline));
+  return { headline, lines, templates: usedIds };
 }
 
 /** Plain-text result card, ready to paste into a Reddit comment. */

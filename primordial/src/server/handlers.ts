@@ -57,5 +57,22 @@ export function createHandlers(game: GameService) {
       const result = await game.evolve(user, trait);
       return result.ok ? { status: 200, json: { profile: result.value } } : { status: 400, json: { error: result.error } };
     },
+    async ascend(user: string | null): Promise<HandlerResponse> {
+      if (!user) return unauthenticated;
+      const result = await game.ascend(user);
+      return result.ok ? { status: 200, json: { profile: result.value } } : { status: 400, json: { error: result.error } };
+    },
+    async smartStart(user: string | null, body: unknown): Promise<HandlerResponse> {
+      if (!user) return unauthenticated;
+      void body;
+      const result = await game.smartStart(user);
+      return result.ok ? { status: 200, json: result.value } : { status: 400, json: { error: result.error } };
+    },
+    /** A player's public card. Needs a login like the rest of the game, but shows only public facts. */
+    async player(user: string | null, name: unknown): Promise<HandlerResponse> {
+      if (!user) return unauthenticated;
+      const result = await game.playerCard(name);
+      return result.ok ? { status: 200, json: result.value } : { status: 404, json: { error: result.error } };
+    },
   };
 }

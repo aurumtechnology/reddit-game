@@ -26,6 +26,7 @@ export interface Species {
   diet: Diet;
   wild: boolean;
   shielded?: boolean; // first species of a player: predators hit it less
+  crowns?: number; // times the lineage ascended; shown as a golden crown
 }
 
 export interface Environment {
@@ -38,6 +39,8 @@ export interface Environment {
   hazard: number; // extra mortality for low armor
   nights: number; // how many nights in a row this event lasts
   rare?: boolean; // catastrophes and golden ages
+  /** The night's weather on top of the event: a small tweak of the numbers above. */
+  modifier?: { id: string; label: string };
 }
 
 export type SimEventKind = 'extinct' | 'boom' | 'crash';

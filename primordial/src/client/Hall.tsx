@@ -2,8 +2,9 @@ import type { Fossil, Hall as HallData, HallEntry } from '../shared/game';
 import { CreatureSprite } from './CreatureSprite';
 import { FeudBoard } from './Feuds';
 import { GazettePanel } from './GazettePanel';
+import { SeasonPanel } from './SeasonPanel';
 
-function Board({ title, unit, rows }: { title: string; unit: string; rows: HallEntry[] }) {
+function Board({ title, unit, rows, onOpen }: { title: string; unit: string; rows: HallEntry[]; onOpen: (user: string) => void }) {
   return (
     <section className="panel" aria-label={title}>
       <p className="eyebrow">{title}</p>
@@ -15,7 +16,9 @@ function Board({ title, unit, rows }: { title: string; unit: string; rows: HallE
             <li key={r.user}>
               <span className="rank">{i + 1}</span>
               <span className="who">
-                <strong>u/{r.user}</strong>
+                <button type="button" className="link" onClick={() => onOpen(r.user)}>
+                  u/{r.user}
+                </button>
                 <span className="hint"> {r.species}</span>
               </span>
               <span className="score">
@@ -59,13 +62,15 @@ function FossilList({ title, fossils }: { title: string; fossils: Fossil[] }) {
 }
 
 /** Leaderboards and the museum of fossils. */
-export function Hall({ hall }: { hall: HallData }) {
+export function Hall({ hall, onOpenPlayer }: { hall: HallData; onOpenPlayer: (user: string) => void }) {
   return (
     <>
+      <SeasonPanel season={hall.season} onOpenPlayer={onOpenPlayer} />
       {hall.gazette && <GazettePanel gazette={hall.gazette} />}
-      <Board title="Longest dynasty" unit="nights" rows={hall.dynasties} />
-      <Board title="Biggest population" unit="" rows={hall.peaks} />
-      <Board title="Top hunters" unit="eaten" rows={hall.hunters} />
+      <Board title="Longest dynasty" unit="nights" rows={hall.dynasties} onOpen={onOpenPlayer} />
+      <Board title="Biggest population" unit="" rows={hall.peaks} onOpen={onOpenPlayer} />
+      <Board title="Top hunters" unit="eaten" rows={hall.hunters} onOpen={onOpenPlayer} />
+      {hall.crowned.length > 0 && <Board title="Most ascended" unit="crowns" rows={hall.crowned} onOpen={onOpenPlayer} />}
       {hall.feuds.length > 0 && <FeudBoard feuds={hall.feuds} />}
       <FossilList title="Museum: longest lived" fossils={hall.longestFossils} />
       <FossilList title="Museum: latest fossils" fossils={hall.recentFossils} />

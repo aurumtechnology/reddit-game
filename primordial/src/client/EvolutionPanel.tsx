@@ -1,3 +1,4 @@
+import { MAX_CROWNS } from '../shared/game';
 import { EVO_INFO, EVO_TRAITS, MAX_EVO_PER_TRAIT, MAX_EVO_POINTS, type EvoTrait } from '../shared/evolution';
 import type { Profile } from '../shared/game';
 
@@ -5,10 +6,11 @@ interface Props {
   profile: Profile;
   busy: boolean;
   onEvolve: (trait: EvoTrait) => void;
+  onAscend: () => void;
 }
 
 /** Spend the evolution points earned by surviving nights. Upgrades stay while the lineage lives. */
-export function EvolutionPanel({ profile, busy, onEvolve }: Props) {
+export function EvolutionPanel({ profile, busy, onEvolve, onAscend }: Props) {
   const status =
     profile.evoPoints > 0
       ? `${profile.evoPoints} evolution point${profile.evoPoints === 1 ? '' : 's'} to spend`
@@ -46,6 +48,15 @@ export function EvolutionPanel({ profile, busy, onEvolve }: Props) {
           );
         })}
       </ul>
+      {profile.evoEarned >= MAX_EVO_POINTS && profile.ascensions < MAX_CROWNS && (
+        <div className="ascend">
+          <p className="hint">Your lineage has earned everything. Ascend: levels reset, you keep a golden crown, and two points come back.</p>
+          <button type="button" className="btn btn-primary" disabled={busy} onClick={onAscend}>
+            Ascend (crown {profile.ascensions + 1})
+          </button>
+        </div>
+      )}
+      {profile.ascensions > 0 && <p className="hint">Crowns: {'\u{1F451}'.repeat(profile.ascensions)}</p>}
       <p className="hint">
         Lineage: {profile.evoEarned}/{MAX_EVO_POINTS} points earned. Upgrades are permanent while your species survives. Extinction resets them.
       </p>

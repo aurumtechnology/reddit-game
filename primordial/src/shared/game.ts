@@ -1,15 +1,18 @@
-import { isDiet, validateDna } from './dna';
-import { environmentForDate, forecastEnvironment, forecastForDate, nightInfoForDate, utcDateKey } from './environment';
+import { isDiet, randomBuild, validateDna } from './dna';
+import { environmentForDate, forecastEnvironment, forecastForDate, nightInfoForDate, omenForDate, utcDateKey } from './environment';
 import { emptyEvo, isEvoTrait, MAX_EVO_PER_TRAIT, MAX_EVO_POINTS, normalizeEvo, rollMutation } from './evolution';
 import type { EvoTrait } from './evolution';
-import type { Forecast } from './environment';
+import type { Forecast, Omen } from './environment';
 import { buildChronicle } from './chronicle';
 import { PILOT_DAY, pilotNight } from './pilot';
 import { addRivals, pickNemesis, revenge, tonightRivals } from './rivals';
-import type { RivalRow, Rivals } from './rivals';
+import type { RivalRow, Rivals, Revenge } from './rivals';
+import { goalTarget, nightPoints, SEASON_DAYS, seasonIndex, seasonRange } from './season';
+import type { SeasonInfo, SeasonRow } from './season';
 import { buildGazette } from './gazette';
 import type { Gazette } from './gazette';
-import { checkName } from './names';
+import { checkName, randomName } from './names';
+import { hashSeed } from './rng';
 import { analyzeFate, resultCard, writeStory } from './narrator';
 import type { Cause, Fate, Story } from './narrator';
 import { NoopRedditActions } from './redditActions';
@@ -80,13 +83,21 @@ export interface Profile {
   /** Who ate how much of whom, per other player (the busiest 20). */
   rivals: Rivals;
   /** A revenge on the nemesis after the last survived night, if there was one. */
-  lastRevenge: { day: string; user: string; n: number } | null;
+  lastRevenge: ({ day: string } & Revenge) | null;
   /** The ecosystem this player lives in. Assigned at the first release and never changed. */
   region: number | null;
   /** Nights of beginner protection left. */
   shieldNights: number;
   /** Evolution points carried over from the last lineage that died out (only to show on the report). */
   lastLegacy: number;
+  /** Crowns: how many times the lineage ascended after reaching the evolution cap. They never reset. */
+  ascensions: number;
+  /** Sentences this player read in their last reports (newest last), so the narrator does not repeat itself. */
+  recentLines: string[];
+  /** The day Smart start was last used: it works once a day. */
+  smartDay: string | null;
+  /** What `recentLines` was before the last applied night: keeps that night's story the same each time it is opened. */
+  storyAvoid: string[];
 }
 
 /** The player who ate the most of yours, with their latest species when it is known. */
@@ -116,6 +127,22 @@ export interface Fossil {
   cause: Cause;
 }
 
+/** What anyone can see about a player. */
+export interface PlayerCard {
+  user: string;
+  species: Species | null;
+  lineageDays: number;
+  bestLineage: number;
+  nights: number;
+  extinctions: number;
+  ascensions: number;
+  totalEaten: number;
+  bestPeak: number;
+  fossils: Fossil[];
+  nemesis: string | null;
+  season: { points: number; rank: number } | null;
+}
+
 export interface PlayerStats {
   user: string;
   species: string;
@@ -124,6 +151,7 @@ export interface PlayerStats {
   bestPeak: number;
   totalEaten: number;
   extinctions: number;
+  ascensions?: number;
   lastSpecies?: Species | null;
 }
 
@@ -138,6 +166,8 @@ export interface Hall {
   dynasties: HallEntry[]; // longest lineage in a row
   peaks: HallEntry[]; // biggest population in one night
   hunters: HallEntry[]; // most individuals eaten
+  crowned: HallEntry[]; // most crowns (ascensions)
+  season: SeasonInfo;
   feuds: Feud[]; // pairs of players who ate the most of each other
   longestFossils: Fossil[];
   recentFossils: Fossil[];
@@ -198,13 +228,17 @@ export interface GameState {
   report: Report | null; // the night that just ended, if the player took part
   ecosystem: Species[]; // species entered for tonight
   /** What was on last night. Some events last several nights, so it is a hint for tonight. */
-  lastNight: { name: string; night: number };
+  lastNight: { name: string; night: number; total: number };
+  /** A rare event announced for tonight's night (the one after today), if any. Not certain. */
+  omen: Omen | null;
   /** The player's Snoovatar, when the platform provides one. */
   snoovatarUrl: string | null;
   /** When the next night is resolved (00:00 UTC), as an ISO time. */
   nextNightAt: string;
   /** The player who ate the most of yours, if any has eaten at least 20. */
   nemesis: Nemesis | null;
+  /** This week's season and community goal. */
+  season: SeasonInfo;
 }
 
 export function addDays(dayKey: string, days: number): string {
@@ -219,6 +253,12 @@ export const REGION_SIZE = 40;
 export const SHIELD_NIGHTS = 3;
 /** When a lineage dies out it keeps half of the evolution points it earned, up to this many. */
 export const LEGACY_MAX = 3;
+/** The most crowns a lineage can earn by ascending. */
+export const MAX_CROWNS = 5;
+/** Evolution points handed back after an ascension. */
+export const ASCEND_POINTS = 2;
+/** How many sentence ids a player's narrator memory holds. */
+const RECENT_LINES = 60;
 
 const REGION_NAMES = ['Mossy Basin', 'Dune Reach', 'Fern Hollow', 'Ash Valley', 'Tidepool', 'Glacier Edge', 'Bramble Flats', 'Salt Marsh', 'Cinder Ridge', 'Cloud Meadow', 'Reed Delta', 'Stone Garden'];
 
@@ -250,6 +290,10 @@ function newProfile(user: string): Profile {
     region: null,
     shieldNights: SHIELD_NIGHTS,
     lastLegacy: 0,
+    ascensions: 0,
+    recentLines: [],
+    smartDay: null,
+    storyAvoid: [],
   };
 }
 
@@ -327,6 +371,7 @@ export class GameService {
         diet: input.diet as Diet,
         wild: false,
         shielded: profile.shieldNights > 0,
+        crowns: profile.ascensions,
       },
     };
   }
@@ -360,10 +405,10 @@ export class GameService {
     return { ok: true, value: { report: { ...this.makeReport(today, sim, all, built.value.id), practice: true }, rivals: all.length - 1 } };
   }
 
-  private makeReport(dayKey: string, sim: SimResult, all: Species[], speciesId: string): Report {
+  private makeReport(dayKey: string, sim: SimResult, all: Species[], speciesId: string, avoid?: ReadonlySet<string>): Report {
     const species = all.find((s) => s.id === speciesId) as Species;
     const fate = analyzeFate(sim, speciesId, all);
-    const story = writeStory({ sim, speciesId, all, fate, seedKey: dayKey });
+    const story = writeStory({ sim, speciesId, all, fate, seedKey: dayKey, avoid });
     const result = sim.results[speciesId] as SpeciesResult;
     return {
       dayKey,
@@ -415,7 +460,8 @@ export class GameService {
       const mine = resolved.species.find((s) => s.id === id) as Species;
       profile.nights += 1;
       profile.bestPeak = Math.max(profile.bestPeak, Math.round(result.peak));
-      profile.totalEaten += Math.round(Object.values(resolved.sim.results).reduce((sum, r) => sum + (r.eatenBy[id] ?? 0), 0));
+      const ate = Math.round(Object.values(resolved.sim.results).reduce((sum, r) => sum + (r.eatenBy[id] ?? 0), 0));
+      profile.totalEaten += ate;
       profile.lastMutation = null;
       profile.lastRevenge = null;
       profile.lastLegacy = 0;
@@ -423,7 +469,8 @@ export class GameService {
       if (mine.shielded) profile.shieldNights = Math.max(0, profile.shieldNights - 1);
       // Rivalries. A revenge needs the nemesis I had BEFORE tonight, so check it before adding tonight.
       const tonight = tonightRivals(id, resolved.sim, resolved.species);
-      const avenged = revenge(profile.rivals, tonight);
+      const extinctOwners = resolved.species.filter((s) => !s.wild && !(resolved.sim.results[s.id] as SpeciesResult).survived).map((s) => s.owner);
+      const avenged = revenge(profile.rivals, tonight, extinctOwners, result.survived);
       profile.rivals = addRivals(profile.rivals, tonight);
       const feuds = await this.store.hGetAll('hall:feuds');
       for (const [other, row] of Object.entries(tonight)) {
@@ -440,7 +487,7 @@ export class GameService {
         if (avenged && profile.evoEarned < MAX_EVO_POINTS) {
           profile.evoEarned += 1;
           profile.evoPoints += 1;
-          profile.lastRevenge = { day: dayKey, user: avenged.user, n: avenged.n };
+          profile.lastRevenge = { day: dayKey, ...avenged };
         }
         // Sometimes a survivor mutates: a free level in a random trait.
         const mutation = rollMutation(user, dayKey, profile.evo);
@@ -474,8 +521,13 @@ export class GameService {
         profile.evo = emptyEvo();
       }
       profile.bestLineage = Math.max(profile.bestLineage, profile.lineageDays);
+      // Remember which sentences this player has now read, so tomorrow's story reads differently.
+      const told = this.makeReport(dayKey, resolved.sim, resolved.species, id, new Set(profile.recentLines));
+      profile.storyAvoid = profile.recentLines;
+      profile.recentLines = [...profile.recentLines, ...(told.story.templates ?? [])].slice(-RECENT_LINES);
       profile.lastAppliedDay = dayKey;
       await this.saveProfile(profile);
+      await this.addSeasonNight(profile, mine.name, dayKey, { survived: result.survived, eaten: ate, revenge: profile.lastRevenge?.day === dayKey });
       const stats: PlayerStats = {
         user,
         species: mine.name,
@@ -484,17 +536,19 @@ export class GameService {
         bestPeak: profile.bestPeak,
         totalEaten: profile.totalEaten,
         extinctions: profile.extinctions,
+        ascensions: profile.ascensions,
         lastSpecies: profile.lastSpecies,
       };
       await this.store.hSet('hall:players', user, JSON.stringify(stats));
       // Flair is a nicety: never let it break the report.
       try {
-        await this.actions.setFlair(user, result.survived ? `\u{1F9EC} Dynasty ${profile.lineageDays}` : `\u{1F9B4} ${profile.extinctions} fossil${profile.extinctions === 1 ? '' : 's'}`);
+        await this.actions.setFlair(user, result.survived ? `${profile.ascensions > 0 ? '\u{1F451}'.repeat(Math.min(profile.ascensions, 3)) + ' ' : ''}\u{1F9EC} Dynasty ${profile.lineageDays}` : `\u{1F9B4} ${profile.extinctions} fossil${profile.extinctions === 1 ? '' : 's'}`);
       } catch {
         // ignore
       }
     }
-    return this.makeReport(dayKey, resolved.sim, resolved.species, id);
+    const avoid = profile.lastAppliedDay === dayKey ? new Set(profile.storyAvoid) : undefined;
+    return this.makeReport(dayKey, resolved.sim, resolved.species, id, avoid);
   }
 
   /** Spends one evolution point on a trait. Permanent while the lineage lives. */
@@ -514,6 +568,60 @@ export class GameService {
       if (existing) await this.store.hSet(`day:${today}:entries:${profile.region}`, user, JSON.stringify({ ...existing, evo: { ...profile.evo } }));
     }
     return { ok: true, value: profile };
+  }
+
+  /** Updates the player's saved species for tonight (and the profile copy) after their levels changed. */
+  private async syncEntry(profile: Profile, user: string): Promise<void> {
+    if (profile.lastSpecies) profile.lastSpecies = { ...profile.lastSpecies, evo: { ...profile.evo }, crowns: profile.ascensions };
+    await this.saveProfile(profile);
+    if (profile.region === null) return;
+    const today = this.today();
+    const existing = (await this.entries(today, profile.region)).find((s) => s.id === speciesIdFor(user));
+    if (existing) await this.store.hSet(`day:${today}:entries:${profile.region}`, user, JSON.stringify({ ...existing, evo: { ...profile.evo }, crowns: profile.ascensions }));
+  }
+
+  /**
+   * Ascension: once the lineage has earned every evolution point, it can start over with a crown. The levels reset,
+   * two points come back so the new climb has a head start, and the crowns stay for good.
+   */
+  async ascend(user: string): Promise<Result<Profile>> {
+    const profile = await this.loadProfile(user);
+    if (profile.evoEarned < MAX_EVO_POINTS) return { ok: false, error: `Ascension opens at ${MAX_EVO_POINTS} evolution points earned` };
+    if (profile.ascensions >= MAX_CROWNS) return { ok: false, error: 'You already wear every crown' };
+    profile.ascensions += 1;
+    profile.evo = emptyEvo();
+    profile.evoPoints = ASCEND_POINTS;
+    profile.evoEarned = ASCEND_POINTS;
+    await this.syncEntry(profile, user);
+    return { ok: true, value: profile };
+  }
+
+  /**
+   * A smarter Quick start: tries a few seeded builds under tonight's forecast in the player's ecosystem and
+   * returns the one that does best. Works once a day.
+   */
+  async smartStart(user: string): Promise<Result<{ name: string; dna: Dna; diet: Diet }>> {
+    const profile = await this.loadProfile(user);
+    const today = this.today();
+    if (profile.smartDay === today) return { ok: false, error: 'Smart start works once a day. Tune the build by hand now' };
+    const region = profile.region ?? (await this.openRegion());
+    const others = (await this.entries(today, region)).filter((s) => s.id !== speciesIdFor(user));
+    const env = forecastEnvironment(today);
+    let best: { name: string; dna: Dna; diet: Diet; score: number } | null = null;
+    for (let k = 0; k < 6; k++) {
+      const seed = hashSeed(`smart:${user}:${today}:${k}`);
+      const { dna, diet } = randomBuild(seed);
+      const name = randomName(seed);
+      const me: Species = { id: speciesIdFor(user), name, owner: user, dna, evo: { ...profile.evo }, diet, wild: false, shielded: profile.shieldNights > 0, crowns: profile.ascensions };
+      const sim = simulate([...WILD_SPECIES, ...others, me], env);
+      const r = sim.results[me.id] as SpeciesResult;
+      const score = (r.survived ? 1000 : 0) + r.end;
+      if (!best || score > best.score) best = { name, dna, diet, score };
+    }
+    const { score: _score, ...pick } = best as { name: string; dna: Dna; diet: Diet; score: number };
+    profile.smartDay = today;
+    await this.saveProfile(profile);
+    return { ok: true, value: pick };
   }
 
   /**
@@ -547,15 +655,16 @@ export class GameService {
   }
 
   /** Public snapshot for the feed card: no player data. */
-  async summary(): Promise<{ today: string; forecast: Forecast; species: number; nextNightAt: string; lastNight: { name: string; night: number } }> {
+  async summary(): Promise<{ today: string; forecast: Forecast; omen: Omen | null; species: number; nextNightAt: string; lastNight: { name: string; night: number; total: number } }> {
     const today = this.today();
     const info = nightInfoForDate(addDays(today, -1));
     return {
       today,
       forecast: forecastForDate(today),
+      omen: omenForDate(addDays(today, 1)),
       species: WILD_SPECIES.length + (await this.todaysPlayers(today)),
       nextNightAt: `${addDays(today, 1)}T00:00:00.000Z`,
-      lastNight: { name: info.env.name, night: info.night },
+      lastNight: { name: info.env.name, night: info.night, total: info.total },
     };
   }
 
@@ -626,6 +735,8 @@ export class GameService {
       dynasties: top((p) => p.bestLineage),
       peaks: top((p) => p.bestPeak),
       hunters: top((p) => p.totalEaten),
+      crowned: top((p) => p.ascensions ?? 0),
+      season: await this.seasonInfo(user),
       feuds,
       longestFossils: [...fossils].sort((a, b) => b.lived - a.lived || b.day.localeCompare(a.day)).slice(0, 6),
       recentFossils: [...fossils].sort((a, b) => b.day.localeCompare(a.day) || a.owner.localeCompare(b.owner)).slice(0, 6),
@@ -642,6 +753,79 @@ export class GameService {
       species = raw ? ((JSON.parse(raw) as PlayerStats).lastSpecies ?? null) : null;
     }
     return { ...pick, species };
+  }
+
+  /** Adds one night to the player's season score and to the community goal. */
+  private async addSeasonNight(profile: Profile, speciesName: string, dayKey: string, night: { survived: boolean; eaten: number; revenge: boolean }): Promise<void> {
+    const n = seasonIndex(dayKey);
+    if (n < 0) return;
+    const key = `season:${n}:scores`;
+    const raw = (await this.store.hGetAll(key))[profile.user];
+    const row: SeasonRow = raw ? (JSON.parse(raw) as SeasonRow) : { user: profile.user, species: speciesName, points: 0, nights: 0, survived: 0 };
+    row.species = speciesName;
+    row.points += nightPoints(night);
+    row.nights += 1;
+    if (night.survived) row.survived += 1;
+    await this.store.hSet(key, profile.user, JSON.stringify(row));
+    const goal = await this.store.hGetAll(`season:${n}:goal`);
+    if (night.survived) await this.store.hSet(`season:${n}:goal`, 'survived', String(Number(goal.survived ?? 0) + 1));
+  }
+
+  private async seasonRows(index: number): Promise<SeasonRow[]> {
+    const raw = await this.store.hGetAll(`season:${index}:scores`);
+    return Object.values(raw)
+      .map((r) => JSON.parse(r) as SeasonRow)
+      .sort((a, b) => b.points - a.points || b.survived - a.survived || a.user.localeCompare(b.user));
+  }
+
+  /** This week's standings, the community goal and last week's champion. */
+  async seasonInfo(user?: string): Promise<SeasonInfo> {
+    const today = this.today();
+    const index = Math.max(0, seasonIndex(today));
+    const range = seasonRange(index);
+    const rows = await this.seasonRows(index);
+    const goalRaw = await this.store.hGetAll(`season:${index}:goal`);
+    const survived = Number(goalRaw.survived ?? 0);
+    const target = goalTarget(rows.length);
+    const at = user ? rows.findIndex((r) => r.user === user) : -1;
+    const previous = index > 0 ? ((await this.seasonRows(index - 1))[0] ?? null) : null;
+    return {
+      index,
+      start: range.start,
+      endsAt: `${range.end}T00:00:00.000Z`,
+      daysLeft: Math.max(1, Math.round((Date.parse(`${range.end}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000)),
+      top: rows.slice(0, 5),
+      mine: at >= 0 ? { points: (rows[at] as SeasonRow).points, rank: at + 1, nights: (rows[at] as SeasonRow).nights } : null,
+      goal: { target, survived, played: rows.length, reached: survived >= target },
+      lastWinner: previous,
+    };
+  }
+
+  /** The public face of a player: their lineage, crowns and recent fossils. Read-only. */
+  async playerCard(target: unknown): Promise<Result<PlayerCard>> {
+    if (typeof target !== 'string' || !/^[\w-]{1,40}$/.test(target)) return { ok: false, error: 'Unknown player' };
+    const p = await this.loadProfile(target);
+    if (!p.hasPlayed) return { ok: false, error: 'This player has not entered the ecosystem yet' };
+    const rows = await this.seasonRows(Math.max(0, seasonIndex(this.today())));
+    const at = rows.findIndex((r) => r.user === target);
+    const nemesis = pickNemesis(p.rivals);
+    return {
+      ok: true,
+      value: {
+        user: p.user,
+        species: p.lastSpecies,
+        lineageDays: p.lineageDays,
+        bestLineage: p.bestLineage,
+        nights: p.nights,
+        extinctions: p.extinctions,
+        ascensions: p.ascensions,
+        totalEaten: p.totalEaten,
+        bestPeak: p.bestPeak,
+        fossils: p.fossils.slice(0, 6),
+        nemesis: nemesis ? nemesis.user : null,
+        season: at >= 0 ? { points: (rows[at] as SeasonRow).points, rank: at + 1 } : null,
+      },
+    };
   }
 
   async state(user: string): Promise<GameState> {
@@ -662,11 +846,13 @@ export class GameService {
       ecosystem,
       lastNight: (() => {
         const info = nightInfoForDate(yesterday);
-        return { name: info.env.name, night: info.night };
+        return { name: info.env.name, night: info.night, total: info.total };
       })(),
+      omen: omenForDate(addDays(today, 1)),
       snoovatarUrl: await this.actions.getSnoovatarUrl(user),
       nextNightAt: `${addDays(today, 1)}T00:00:00.000Z`,
       nemesis: await this.nemesisFor(profile, today),
+      season: await this.seasonInfo(user),
     };
   }
 }

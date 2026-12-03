@@ -15,7 +15,7 @@ export function Ecosystem({ players, region }: { players: Species[]; region?: st
       <ul className="eco-list">
         {shown.map((s) => (
           <li key={s.id}>
-            <CreatureSprite dna={spriteDna(s)} evo={s.evo} diet={s.diet} name={s.name} width={64} />
+            <CreatureSprite dna={spriteDna(s)} evo={s.evo} crowns={s.crowns} diet={s.diet} name={s.name} width={64} />
             <span>
               <strong>{s.name}</strong>
               <br />
@@ -25,7 +25,7 @@ export function Ecosystem({ players, region }: { players: Species[]; region?: st
         ))}
         {WILD_SPECIES.map((s) => (
           <li key={s.id} className="wild">
-            <CreatureSprite dna={spriteDna(s)} evo={s.evo} diet={s.diet} name={s.name} width={64} />
+            <CreatureSprite dna={spriteDna(s)} evo={s.evo} crowns={s.crowns} diet={s.diet} name={s.name} width={64} />
             <span>
               <strong>{s.name}</strong>
               <br />

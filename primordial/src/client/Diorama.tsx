@@ -24,7 +24,7 @@ function prefersReducedMotion(): boolean {
 
 /** A colored 32x24 canvas for one species, drawn from the same sprite grid the rest of the game uses. */
 function spriteCanvas(s: Species): HTMLCanvasElement {
-  const grid = makeSprite(spriteDna(s), s.diet, s.evo, hashSeed(s.name) >>> 3);
+  const grid = makeSprite(spriteDna(s), s.diet, s.evo, hashSeed(s.name) >>> 3, s.crowns ?? 0);
   const pal = PALETTES[s.diet][hashSeed(s.name) % PALETTES[s.diet].length] as (typeof PALETTES)[typeof s.diet][number];
   const fill: Record<number, string> = { 1: pal.line, 2: pal.base, 3: pal.light, 4: pal.dark, 5: SPRITE_FIXED.white, 6: SPRITE_FIXED.black, 7: SPRITE_FIXED.accent, 8: SPRITE_FIXED.heart, 9: SPRITE_FIXED.leaf };
   const c = document.createElement('canvas');

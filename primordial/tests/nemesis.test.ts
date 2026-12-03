@@ -15,12 +15,16 @@ describe('rivalries', () => {
   });
 
   it('finds a nemesis only after enough bites, and a revenge only against that nemesis', () => {
-    expect(pickNemesis({ marek: { ateMe: 19, iAte: 0 } })).toBeNull();
+    expect(pickNemesis({ marek: { ateMe: 9, iAte: 0 } })).toBeNull();
     const before = { marek: { ateMe: 40, iAte: 0 }, ola: { ateMe: 25, iAte: 100 } };
     expect(pickNemesis(before)?.user).toBe('marek');
-    expect(revenge(before, { marek: { ateMe: 0, iAte: 19 } })).toBeNull();
+    expect(revenge(before, { marek: { ateMe: 0, iAte: 9 } })).toBeNull();
     expect(revenge(before, { ola: { ateMe: 0, iAte: 90 } })).toBeNull(); // not the nemesis
-    expect(revenge(before, { marek: { ateMe: 0, iAte: 20 } })).toEqual({ user: 'marek', n: 20 });
+    expect(revenge(before, { marek: { ateMe: 0, iAte: 10 } })).toEqual({ user: 'marek', n: 10, how: 'eat' });
+    // Outliving the nemesis counts too, but only if I survived and it was really them who died out.
+    expect(revenge(before, {}, ['marek'])).toEqual({ user: 'marek', n: 0, how: 'outlive' });
+    expect(revenge(before, {}, ['marek'], false)).toBeNull();
+    expect(revenge(before, {}, ['ola'])).toBeNull();
     expect(revenge({}, { marek: { ateMe: 0, iAte: 99 } })).toBeNull(); // no nemesis yet
   });
 

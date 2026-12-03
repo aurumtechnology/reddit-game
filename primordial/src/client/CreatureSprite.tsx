@@ -10,6 +10,8 @@ interface Props {
   name: string;
   /** Evolution levels: they add stars, eggs and a heart to the sprite. */
   evo?: Evo;
+  /** Times the lineage ascended: a golden crown on the head. */
+  crowns?: number;
   /** Draw the creature as a stone fossil. */
   fossil?: boolean;
   /** Use a multiple of 32 (64, 128, 224...) so every sprite pixel is a whole number of screen pixels. */
@@ -17,12 +19,12 @@ interface Props {
 }
 
 /** A pixel-art creature shaped by its DNA. Same input, same picture. */
-export function CreatureSprite({ dna, diet, name, evo, fossil = false, width = 224 }: Props) {
+export function CreatureSprite({ dna, diet, name, evo, crowns = 0, fossil = false, width = 224 }: Props) {
   const { size, speed, armor, senses } = dna;
   const evoKey = evo ? EVO_TRAITS.map((t) => evo[t]).join(',') : '';
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const seed = hashSeed(name) >>> 3; // independent of the palette choice below
-  const paths = useMemo(() => gridToPaths(makeSprite({ size, speed, armor, senses }, diet, evo, seed)), [size, speed, armor, senses, diet, evoKey, seed]);
+  const paths = useMemo(() => gridToPaths(makeSprite({ size, speed, armor, senses }, diet, evo, seed, crowns)), [size, speed, armor, senses, diet, evoKey, seed, crowns]);
   const pal = fossil ? FOSSIL_PALETTE : (PALETTES[diet][hashSeed(name) % PALETTES[diet].length] as (typeof PALETTES)[Diet][number]);
   const fill: Record<number, string> = fossil
     ? { 1: pal.line, 2: pal.base, 3: pal.light, 4: pal.dark, 5: '#e8e2d0', 6: '#3a372f', 7: '#cfc7b0', 8: '#cfc7b0', 9: '#cfc7b0' }

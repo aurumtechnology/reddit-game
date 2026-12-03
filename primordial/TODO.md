@@ -29,6 +29,20 @@ Gra jest skończona jako kod działający lokalnie (`npm run dev`). Poniżej to,
 - [ ] Decyzje do podjęcia: czy region ma odpowiadać subreddictowi (w Devvit każda instalacja ma własny Redis, więc zwykle jest jeden subreddit na instalację) i czy Chronicle ma być pisany osobno dla każdego regionu.
 - [ ] Nie sprawdziłem w praktyce prędkości rozstrzygania przy bardzo wielu regionach (każdy region liczy się osobno przy pierwszym wejściu po północy).
 
+## 2c. Po zmianach „1–5” (smart start, omeny, zemsta, teksty, wniebowstąpienie)
+- [ ] Smart start liczy 6 symulacji na żądanie; nie mierzyłem tego w Devvit przy dużym regionie. Wynik nie jest gwarancją przeżycia (prognoza bywa błędna).
+- [ ] Pamięć powtórzeń narratora trzyma 60 ostatnich zdań na gracza; gracze sprzed tej zmiany zaczynają z pustą pamięcią.
+- [ ] Wniebowstąpienie: maks. 5 koron; po nim droga do kolejnej korony to ok. 8 nocy. Korony nie znikają po wymarciu. Tablica „Most ascended” aktualizuje się przy następnym raporcie gracza.
+- [ ] Zemsta „outlive” liczy się tylko, gdy gatunek nemezis wymarł tej samej nocy, a mój przeżył.
+
+## 2d. Sezony, cel społeczności, karta gracza, PNG
+- [ ] Sezon liczy się z całej instalacji (nie z regionu); punkty dopisują się przy raporcie gracza, więc gracz, który nie wchodzi, nie dostaje punktów. Brak flair-a dla mistrza sezonu.
+- [ ] Cel społeczności nie daje nagrody mechanicznej, tylko pasek i komunikat; ewentualną nagrodę trzeba zaprojektować.
+- [ ] Zapis wyniku sezonu to odczyt-modyfikacja-zapis bez blokady (możliwy wyścig przy równoległych raportach).
+- [ ] Karta gracza jest jawna dla każdego zalogowanego; sprawdzić w Devvit Rules, czy ujawnianie statystyk graczy jest dozwolone.
+- [ ] PNG jest pobierany lokalnie (Devvit webview może blokować pobieranie); publikacja obrazka jako komentarza wymaga osobnej obsługi w Reddit API.
+- [ ] Nie zrobione (z analizy): ukrywanie cudzych gatunków do końca dnia (kontrowanie o 23:50 nadal się opłaca).
+
 ## 3. Z projektu, czego nie zrobiłem
 - [ ] **Linia „co dalej” i prośba o subskrypcję na karcie wyniku** (były w specyfikacji `docs/superpowers/specs/2026-12-03-gazette-flow-reddit-design.md`, ale nie zostały zbudowane).
 - [ ] Audyt dostępności (klawiatura w całym przepływie, kontrast, ikony zamiast samych kolorów) i stany błędów (brak sieci, puste ekrany).

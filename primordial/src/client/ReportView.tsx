@@ -54,7 +54,7 @@ export function ReportView({ report, practice, chips = [], streak = null, snoova
   return (
     <section className="panel" aria-label="Night report">
       <p className="eyebrow">
-        {eyebrow ?? (practice ? `Practice night under the forecast: ${report.env.name}. The real night may differ.` : `Night of ${report.dayKey}${report.env.nights > 1 ? ' · lasting event' : ''}`)}
+        {eyebrow ?? (practice ? `Practice night under the forecast: ${report.env.name}. The real night may differ.` : `Night of ${report.dayKey}${report.env.nights > 1 ? ' · lasting event' : ''}${report.env.modifier ? ` · ${report.env.modifier.label}` : ''}`)}
       </p>
       {visible(0) && <h2 className="headline">{story.headline}</h2>}
       {visible(1) && <ResultCard report={report} chips={chips} streak={streak} snoovatarUrl={snoovatarUrl} onShare={practice ? undefined : onShare} />}

@@ -1,4 +1,4 @@
-import { ENVIRONMENTS, forecastForDate, nightInfoForDate } from '../src/shared/environment';
+import { ENVIRONMENTS, environmentForDate, forecastForDate, modifierForDate, nightInfoForDate, omenForDate } from '../src/shared/environment';
 import { rollMutation, MUTATION_CHANCE, emptyEvo, MAX_EVO_PER_TRAIT, EVO_TRAITS } from '../src/shared/evolution';
 import { addDays } from '../src/shared/game';
 
@@ -37,13 +37,47 @@ describe('environment schedule', () => {
     });
   });
 
-  it('the forecast always names a real event with a believable chance', () => {
+  it('the forecast names a real event with a believable chance, and is certain while an event is still going', () => {
     for (const day of days(60)) {
       const f = forecastForDate(day);
       expect(ENVIRONMENTS.some((e) => e.id === f.envId)).toBe(true);
-      expect(f.chance).toBeGreaterThanOrEqual(55);
-      expect(f.chance).toBeLessThanOrEqual(90);
+      const prev = nightInfoForDate(addDays(day, -1));
+      if (prev.night < prev.total) {
+        expect(f.chance).toBe(100);
+        expect(f.envId).toBe(prev.env.id);
+        expect(f.text).toContain('continues');
+      } else {
+        expect(f.chance).toBeGreaterThanOrEqual(55);
+        expect(f.chance).toBeLessThanOrEqual(90);
+      }
     }
+  });
+
+  it('weather touches about four nights in ten and only nudges the numbers', () => {
+    const nights = days(300);
+    const withWeather = nights.filter((d) => modifierForDate(d));
+    expect(withWeather.length / nights.length).toBeGreaterThan(0.3);
+    expect(withWeather.length / nights.length).toBeLessThan(0.5);
+    for (const d of withWeather.slice(0, 40)) {
+      const base = nightInfoForDate(d).env;
+      const env = environmentForDate(d);
+      expect(env.id).toBe(base.id);
+      expect(env.modifier?.label).toBeTruthy();
+      expect(Math.abs(env.plants - base.plants)).toBeLessThan(0.3);
+      expect(env.chill).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+  it('rare events are announced a day ahead most of the time, with some false alarms', () => {
+    const all = days(400);
+    const rareStarts = all.filter((d) => nightInfoForDate(d).env.rare && nightInfoForDate(d).night === 1);
+    expect(rareStarts.length).toBeGreaterThan(3);
+    const announced = rareStarts.filter((d) => omenForDate(d)?.envId === nightInfoForDate(d).env.id).length;
+    expect(announced / rareStarts.length).toBeGreaterThan(0.6);
+    const falseAlarms = all.filter((d) => !nightInfoForDate(d).env.rare && omenForDate(d)).length;
+    expect(falseAlarms).toBeGreaterThan(0);
+    expect(falseAlarms / all.length).toBeLessThan(0.12);
+    expect(omenForDate(all[10]!)).toEqual(omenForDate(all[10]!));
   });
 });
 

@@ -134,6 +134,18 @@ export function localApi(): Plugin {
             const out = await handlers.evolve!(user, body);
             return send(out.status, out.json);
           }
+          if (req.method === 'GET' && route === '/player') {
+            const out = await handlers.player!(user, new URL(req.url ?? '', 'http://x').searchParams.get('user'));
+            return send(out.status, out.json);
+          }
+          if (req.method === 'POST' && route === '/ascend') {
+            const out = await handlers.ascend!(user);
+            return send(out.status, out.json);
+          }
+          if (req.method === 'POST' && route === '/smartstart') {
+            const out = await handlers.smartStart!(user, body);
+            return send(out.status, out.json);
+          }
           if (req.method === 'POST' && route === '/dev/advance') {
             cachedOffset += 1;
             await store.set('__dev:offsetDays', String(cachedOffset));

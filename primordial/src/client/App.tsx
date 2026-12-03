@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { randomBuild, shiftDna, TOTAL_DNA, TRAITS } from '../shared/dna';
 import type { EvoTrait } from '../shared/evolution';
 import { spriteDna } from '../shared/evolution';
-import type { Hall as HallData, Report, Spectate } from '../shared/game';
+import type { Hall as HallData, PlayerCard as PlayerCardData, Report, Spectate } from '../shared/game';
 import { randomName } from '../shared/names';
 import { api, type GameState, type SpeciesDraft } from './api';
 import { Creator } from './Creator';
@@ -11,6 +11,8 @@ import { DevBar } from './DevBar';
 import { Ecosystem } from './Ecosystem';
 import { EvolutionPanel } from './EvolutionPanel';
 import { Hall } from './Hall';
+import { PlayerCard } from './PlayerCard';
+import { SeasonPanel } from './SeasonPanel';
 import { Hints } from './Hints';
 import { NemesisPanel } from './NemesisPanel';
 import { ReportView } from './ReportView';
@@ -18,7 +20,7 @@ import { isSoundOn, setSoundOn, sfx } from './sound';
 import { Stage } from './Stage';
 import { Stepper, type StepId } from './Stepper';
 
-type View = 'loading' | 'report' | 'play' | 'released' | 'hall' | 'watch';
+type View = 'loading' | 'report' | 'play' | 'released' | 'hall' | 'watch' | 'player';
 
 function startingDraft(state: GameState): SpeciesDraft {
   const prev = state.entry ?? state.profile.lastSpecies;
@@ -39,6 +41,8 @@ export function App() {
   const [viewBeforeHall, setViewBeforeHall] = useState<View>('play');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [player, setPlayer] = useState<PlayerCardData | null>(null);
+  const [playerBack, setPlayerBack] = useState<View>('hall');
   const [soundOn, setSoundState] = useState(isSoundOn());
 
   const load = async () => {
@@ -158,6 +162,33 @@ export function App() {
     sfx('click');
   };
 
+  const smartStart = () =>
+    run(async () => {
+      setDraft(await api.smartStart());
+      await refresh(); // it works once a day: the button needs the new state
+    });
+
+  const randomDraft = () => {
+    const seed = Date.now() % 1_000_000;
+    const build = randomBuild(seed);
+    setDraft({ name: randomName(seed + 1), dna: build.dna, diet: build.diet });
+  };
+
+  const openPlayer = (user: string) =>
+    run(async () => {
+      sfx('click');
+      setPlayer(await api.player(user));
+      setPlayerBack(view === 'player' ? playerBack : view);
+      setView('player');
+    });
+
+  const ascend = () =>
+    run(async () => {
+      await api.ascend();
+      sfx('click');
+      await refresh();
+    });
+
   const evolve = (trait: EvoTrait) =>
     run(async () => {
       await api.evolve(trait);
@@ -189,7 +220,9 @@ export function App() {
       if (profile.lastLegacy > 0) chips.push(`Legacy: ${profile.lastLegacy} evolution point${profile.lastLegacy === 1 ? '' : 's'} carried over`);
     } else if (profile.evoPoints > 0) chips.push(`${profile.evoPoints} evolution point${profile.evoPoints === 1 ? '' : 's'} to spend`);
     if (profile.lastMutation?.day === report.dayKey) chips.push(`Mutation: +1 ${profile.lastMutation.trait}`);
-    if (profile.lastRevenge?.day === report.dayKey) chips.push(`Revenge on u/${profile.lastRevenge.user}! +1 evolution point`);
+    if (profile.lastRevenge?.day === report.dayKey) {
+      chips.push(profile.lastRevenge.how === 'outlive' ? `Revenge: you outlived u/${profile.lastRevenge.user}! +1 evolution point` : `Revenge on u/${profile.lastRevenge.user}! +1 evolution point`);
+    }
     return chips;
   };
   const streak = profile.lineageDays > 0 ? `Dynasty: ${profile.lineageDays} night${profile.lineageDays === 1 ? '' : 's'}` : null;
@@ -255,20 +288,25 @@ export function App() {
 
           {step === 'evolve' && (
             <>
-              <EvolutionPanel profile={profile} busy={busy} onEvolve={evolve} />
+              <EvolutionPanel profile={profile} busy={busy} onEvolve={evolve} onAscend={ascend} />
               <button type="button" className="btn btn-primary wide" onClick={() => goStep('design')}>
                 Continue to design
               </button>
             </>
           )}
 
-          {step === 'design' && state.nemesis && <NemesisPanel nemesis={state.nemesis} />}
+          {step === 'design' && state.nemesis && <NemesisPanel nemesis={state.nemesis} onOpenPlayer={(u) => void openPlayer(u)} />}
 
           {step === 'design' && (
             <Creator
               evo={profile.evo}
+              crowns={profile.ascensions}
               sceneId={state.forecast.envId}
-              lastNight={`Last night: ${state.lastNight.name} (night ${state.lastNight.night}). Some events last several nights.`}
+              lastNight={`Last night: ${state.lastNight.name} (night ${state.lastNight.night} of ${state.lastNight.total}).`}
+              omen={state.omen ? `Omen: ${state.omen.name} may strike tomorrow night (${state.omen.chance}% sure). Prepare.` : null}
+              onQuickStart={() => void smartStart()}
+              smartUsed={profile.smartDay === state.today}
+              onRandom={randomDraft}
               draft={draft}
               onChange={setDraft}
               forecast={state.forecast.text}
@@ -306,7 +344,7 @@ export function App() {
             <section className="panel" aria-label="Release">
               <p className="eyebrow">Ready to release</p>
               <Stage envId={state.forecast.envId}>
-                <CreatureSprite dna={spriteDna({ dna: draft.dna, evo: profile.evo })} evo={profile.evo} diet={draft.diet} name={draft.name} width={192} />
+                <CreatureSprite dna={spriteDna({ dna: draft.dna, evo: profile.evo })} evo={profile.evo} crowns={profile.ascensions} diet={draft.diet} name={draft.name} width={192} />
               </Stage>
               <h2 className="headline">{draft.name}</h2>
               <p className="forecast">Tonight: {state.forecast.text}</p>
@@ -329,7 +367,9 @@ export function App() {
         </>
       )}
 
-      {view === 'hall' && hall && <Hall hall={hall} />}
+      {view === 'hall' && hall && <Hall hall={hall} onOpenPlayer={(u) => void openPlayer(u)} />}
+
+      {view === 'player' && player && <PlayerCard card={player} onBack={() => setView(playerBack)} onOpenPlayer={(u) => void openPlayer(u)} />}
 
       {view === 'watch' && watch && (
         <ReportView
@@ -368,7 +408,8 @@ export function App() {
               Tweak it before midnight
             </button>
           </section>
-          {profile.hasPlayed && <EvolutionPanel profile={profile} busy={busy} onEvolve={evolve} />}
+          {profile.hasPlayed && <EvolutionPanel profile={profile} busy={busy} onEvolve={evolve} onAscend={ascend} />}
+          <SeasonPanel season={state.season} me={profile.user} onOpenPlayer={(u) => void openPlayer(u)} />
           <Ecosystem players={state.ecosystem} region={state.region.name} />
         </>
       )}

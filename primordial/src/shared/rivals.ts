@@ -1,9 +1,9 @@
 import type { SimResult, Species } from './types';
 
 /** A rival needs to have eaten this many of yours (all time) to count as your nemesis. */
-export const NEMESIS_MIN = 20;
+export const NEMESIS_MIN = 10;
 /** Eating this many of your nemesis in one night is a revenge. */
-export const REVENGE_MIN = 20;
+export const REVENGE_MIN = 10;
 /** How many rivals a profile remembers. */
 export const MAX_RIVALS = 20;
 
@@ -58,10 +58,21 @@ export function pickNemesis(all: Rivals): ({ user: string } & RivalRow) | null {
   return best ? { user: best[0], ...best[1] } : null;
 }
 
-/** A revenge: tonight I ate at least REVENGE_MIN of the nemesis I had before tonight. */
-export function revenge(before: Rivals, tonight: Rivals): { user: string; n: number } | null {
+export interface Revenge {
+  user: string;
+  n: number; // individuals of the nemesis eaten tonight (0 when they simply died out)
+  how: 'eat' | 'outlive';
+}
+
+/**
+ * A revenge on the nemesis I had before tonight: either I ate at least REVENGE_MIN of theirs, or their species
+ * went extinct tonight while mine survived ("outlive"). `extinctOwners` are the players whose species died out tonight.
+ */
+export function revenge(before: Rivals, tonight: Rivals, extinctOwners: readonly string[] = [], iSurvived = true): Revenge | null {
   const nemesis = pickNemesis(before);
   if (!nemesis) return null;
   const n = tonight[nemesis.user]?.iAte ?? 0;
-  return n >= REVENGE_MIN ? { user: nemesis.user, n } : null;
+  if (n >= REVENGE_MIN) return { user: nemesis.user, n, how: 'eat' };
+  if (iSurvived && extinctOwners.includes(nemesis.user)) return { user: nemesis.user, n, how: 'outlive' };
+  return null;
 }
