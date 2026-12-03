@@ -28,9 +28,11 @@ describe('game service', () => {
     await game.release('kasia', input('First One'));
     await game.release('kasia', input('Second One'));
     const { ecosystem } = await game.state('kasia');
-    expect(ecosystem).toHaveLength(1);
-    expect(ecosystem[0]!.name).toBe('Second One');
-    expect(ecosystem[0]!.shielded).toBe(true);
+    expect(ecosystem.players).toBe(1);
+    expect(Object.values(ecosystem.diets).reduce((a, b) => a + b, 0)).toBe(1);
+    const { entry } = await game.state('kasia');
+    expect(entry!.name).toBe('Second One');
+    expect(entry!.shielded).toBe(true);
   });
 
   it('a practice night runs under the forecast, which the real night may contradict', async () => {
@@ -44,7 +46,7 @@ describe('game service', () => {
   it('a trial saves nothing', async () => {
     const { game } = setup();
     expect((await game.trial('kasia', input())).ok).toBe(true);
-    expect((await game.state('kasia')).ecosystem).toHaveLength(0);
+    expect((await game.state('kasia')).ecosystem.players).toBe(0);
   });
 
   it('resolves the night once, the next day, with the same result for everyone', async () => {

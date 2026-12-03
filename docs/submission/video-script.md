@@ -12,7 +12,7 @@ The video is optional but helps judges who play only briefly. It must be under o
 | 0:00–0:05 | Feed card, then the game opens on the Design step | "Primordial" | "Every day, you design a creature." |
 | 0:05–0:14 | Press Smart start; change a DNA point; the sprite changes | "10 DNA points, 4 traits" | "Ten DNA points. Four traits. Your creature, drawn in pixels." |
 | 0:14–0:24 | Next: practice night; the chart races; the forecast line is visible | "Practice under the forecast" | "Test it against tonight's forecast. The real night might surprise you." |
-| 0:24–0:30 | Release step, press Release into the wild | "Release at midnight UTC" | "Release it. At midnight, everyone's species fights to survive." |
+| 0:24–0:30 | Release step, press Release into the wild | "Release before midnight" | "Release it. At midnight, everyone's species fights to survive." |
 | 0:30–0:42 | Watch last night: reveal, result card with verdict, story lines, Gazette headline | "Every morning: the story" | "In the morning, a documentary tells the story. Who ate whom. Who survived." |
 | 0:42–0:50 | Evolution panel and a mutation chip; creature with stars and eggs | "Survive to evolve" | "Survive, and you evolve. Extinct, and you become a fossil." |
 | 0:50–0:57 | Hall of Fame: gazette, leaderboard, museum | "One ecosystem per subreddit" | "One ecosystem, shared by the whole subreddit." |

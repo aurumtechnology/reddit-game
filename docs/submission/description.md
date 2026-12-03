@@ -6,7 +6,7 @@
 **Design a creature. Reddit's ecosystem decides if it lives.**
 
 ## What it is
-Primordial is a daily pixel-art evolution game that lives in a Reddit post. Every day you design one species (10 DNA points over Size, Speed, Armor and Senses, plus a diet) and release it into your subreddit's shared ecosystem. At 00:00 UTC every species, yours, other players' and a few clearly marked wild ones, competes for survival. In the morning you read what happened: a population chart, a short story in the voice of a nature documentary, who ate whom, and a result card you can paste into a comment.
+Primordial is a daily pixel-art evolution game that lives in a Reddit post. Every day you design one species (10 DNA points over Size, Speed, Armor and Senses, plus a diet) and release it into your subreddit's shared ecosystem. At midnight US East (05:00 UTC, 06:00 in Poland) every species, yours, other players' and a few clearly marked wild ones, competes for survival. In the morning you read what happened: a population chart, a short story in the voice of a nature documentary, who ate whom, and a result card you can paste into a comment.
 
 ## How to judge it in two minutes
 1. **Press "Watch last night"** at the top. You see a full night report without waiting: the reveal, the result card, the chart race, the story and the Daily Gazette. (If no real night has been played yet, you get a clearly labelled sample night.)
@@ -38,6 +38,7 @@ Primordial is a daily pixel-art evolution game that lives in a Reddit post. Ever
 - **20 events** with their own pixel backdrops: some last several nights (ice age, drought), the same event never repeats back to back, and rare ones (the Great Dying, volcanic winter, a golden age) are spaced out.
 - A forecast with a stated chance, so each day is a decision with risk. Multi-night events are announced as "night 2 of 3", rare catastrophes get a day-ahead omen (sometimes false), and weather nudges the numbers.
 - **Weekly seasons** with standings and a champion, a **community goal** the whole ecosystem works on together, tappable **player cards**, and a result card you can save as a **PNG**.
+- **Fair play and quiet-day fixes:** tonight's builds stay secret until the night is over, wild hunters join small ecosystems, the season champion earns a flair and title, and the night ends at midnight US East (06:00 in Poland).
 - After all 10 evolution points, a lineage can **ascend** and earn a golden crown, so there is always a next goal.
 - Surviving earns evolution points and sometimes a free mutation, so a dynasty grows; extinction leaves a fossil in the museum.
 - A narrator with 250+ lines, including lines for every event and the night's weather, that avoids repeating what you read lately, and a Daily Gazette written from the night's results.

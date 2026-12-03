@@ -2,6 +2,7 @@ import { spriteDna } from '../shared/evolution';
 import type { Nemesis } from '../shared/game';
 import { REVENGE_MIN } from '../shared/rivals';
 import { CreatureSprite } from './CreatureSprite';
+import { displayUser, isBot } from './who';
 
 /** The player who keeps eating yours, what they were last seen with, and what a revenge is worth. */
 export function NemesisPanel({ nemesis, onOpenPlayer }: { nemesis: Nemesis; onOpenPlayer?: (user: string) => void }) {
@@ -13,12 +14,12 @@ export function NemesisPanel({ nemesis, onOpenPlayer }: { nemesis: Nemesis; onOp
         {s && <CreatureSprite dna={spriteDna(s)} evo={s.evo} crowns={s.crowns} diet={s.diet} name={s.name} width={96} />}
         <div>
           <p className="story">
-            {onOpenPlayer ? (
+            {onOpenPlayer && !isBot(nemesis.user) ? (
               <button type="button" className="link" onClick={() => onOpenPlayer(nemesis.user)}>
-                u/{nemesis.user}
+                {displayUser(nemesis.user)}
               </button>
             ) : (
-              <strong>u/{nemesis.user}</strong>
+              <strong>{displayUser(nemesis.user)}</strong>
             )}{' '}
             has eaten {nemesis.ateMe} of yours. You have eaten {nemesis.iAte} of theirs.
           </p>

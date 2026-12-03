@@ -19,7 +19,7 @@ export function tonightRivals(mineId: string, sim: SimResult, species: Species[]
   if (!mine) return {};
   const out: Rivals = {};
   for (const s of species) {
-    if (s.wild || s.id === mineId) continue;
+    if ((s.wild && !s.bot) || s.id === mineId) continue; // wild hunters (bots) count as rivals, plain wild species do not
     const theirs = sim.results[s.id];
     if (!theirs) continue;
     const ateMe = mine.eatenBy[s.id] ?? 0;

@@ -13,7 +13,7 @@ export function buildChronicle(gazette: Gazette, dayKey: string): { title: strin
     '|---|---|',
     rows,
     '',
-    'What would you have built to survive this? Share your species in the comments, then come back after 00:00 UTC to design tonight’s one.',
+    'What would you have built to survive this? Share your species in the comments, then come back after midnight US East to design tonight’s one.',
   ].join('\n');
   return { title, body };
 }

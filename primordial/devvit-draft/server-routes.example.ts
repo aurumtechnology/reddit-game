@@ -7,7 +7,7 @@
  * Routes the client calls:
  *   GET  /api/state      POST /api/trial     POST /api/release
  *   POST /api/evolve     GET  /api/hall      POST /api/share      GET /api/summary
- * Scheduler (daily, 00:05 UTC is a good time; see the docs for the devvit.json "scheduler" format):
+ * Scheduler (daily, 05:05 UTC (just after the night ends) is a good time; see the docs for the devvit.json "scheduler" format):
  *   POST /internal/chronicle  -> handlers.postChronicle()
  */
 import express from 'express';

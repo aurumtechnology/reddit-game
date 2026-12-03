@@ -39,10 +39,12 @@ export interface SeasonRow {
 export interface SeasonInfo {
   index: number;
   start: string;
-  endsAt: string; // ISO time the season ends (00:00 UTC of the next one)
+  endsAt: string; // ISO time the season ends (the end of its last day)
   daysLeft: number;
   top: SeasonRow[];
   mine: { points: number; rank: number; nights: number } | null;
   goal: { target: number; survived: number; played: number; reached: boolean };
   lastWinner: SeasonRow | null;
+  /** True when last week's community goal was reached: everyone gets a bonus point. */
+  goalLastWeek: boolean;
 }

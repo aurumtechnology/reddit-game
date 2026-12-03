@@ -8,7 +8,8 @@ import { api, type GameState, type SpeciesDraft } from './api';
 import { Creator } from './Creator';
 import { CreatureSprite } from './CreatureSprite';
 import { DevBar } from './DevBar';
-import { Ecosystem } from './Ecosystem';
+import { Ecosystem, ExtinctionPanel, FirstNightGuide } from './Ecosystem';
+import { displayUser } from './who';
 import { EvolutionPanel } from './EvolutionPanel';
 import { Hall } from './Hall';
 import { PlayerCard } from './PlayerCard';
@@ -43,6 +44,7 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const [player, setPlayer] = useState<PlayerCardData | null>(null);
   const [playerBack, setPlayerBack] = useState<View>('hall');
+  const [guideSeen, setGuideSeen] = useState(false);
   const [soundOn, setSoundState] = useState(isSoundOn());
 
   const load = async () => {
@@ -221,8 +223,10 @@ export function App() {
     } else if (profile.evoPoints > 0) chips.push(`${profile.evoPoints} evolution point${profile.evoPoints === 1 ? '' : 's'} to spend`);
     if (profile.lastMutation?.day === report.dayKey) chips.push(`Mutation: +1 ${profile.lastMutation.trait}`);
     if (profile.lastRevenge?.day === report.dayKey) {
-      chips.push(profile.lastRevenge.how === 'outlive' ? `Revenge: you outlived u/${profile.lastRevenge.user}! +1 evolution point` : `Revenge on u/${profile.lastRevenge.user}! +1 evolution point`);
+      chips.push(profile.lastRevenge.how === 'outlive' ? `Revenge: you outlived ${displayUser(profile.lastRevenge.user)}! +1 evolution point` : `Revenge on ${displayUser(profile.lastRevenge.user)}! +1 evolution point`);
     }
+    if (profile.lastGoalBonus === report.dayKey) chips.push('Community goal reached last week: +1 evolution point');
+    if (profile.seasonTitles > 0) chips.push(`Season champion x${profile.seasonTitles}`);
     return chips;
   };
   const streak = profile.lineageDays > 0 ? `Dynasty: ${profile.lineageDays} night${profile.lineageDays === 1 ? '' : 's'}` : null;
@@ -263,6 +267,10 @@ export function App() {
       </div>
 
       {import.meta.env.DEV && <DevBar today={state.today} onChange={() => void load()} />}
+
+      {view === 'report' && state.report && profile.nights === 1 && !guideSeen && <FirstNightGuide onClose={() => setGuideSeen(true)} />}
+
+      {view === 'report' && state.report && state.report.fate.kind === 'extinct' && <ExtinctionPanel profile={profile} fossilName={state.report.species.name} />}
 
       {view === 'report' && state.report && (
         <ReportView
@@ -348,7 +356,7 @@ export function App() {
               </Stage>
               <h2 className="headline">{draft.name}</h2>
               <p className="forecast">Tonight: {state.forecast.text}</p>
-              <p className="story">At 00:00 UTC every species in the ecosystem fights to survive. You can still tweak your species until then.</p>
+              <p className="story">At midnight US East (about 06:00 in Poland) every species in the ecosystem fights to survive. You can still tweak your species until then.</p>
               {error && (
                 <p className="error" role="alert">
                   {error}
@@ -395,7 +403,7 @@ export function App() {
           <section className="panel">
             <p className="eyebrow">Released</p>
             <h2 className="headline">{state.entry?.name ?? draft.name} is out there</h2>
-            <p className="story">The night runs at 00:00 UTC. Come back tomorrow to read what happened to your lineage.</p>
+            <p className="story">The night runs at {new Date(state.nextNightAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} your time. Come back after that to read what happened to your lineage.</p>
             <button
               type="button"
               className="btn"
@@ -410,7 +418,7 @@ export function App() {
           </section>
           {profile.hasPlayed && <EvolutionPanel profile={profile} busy={busy} onEvolve={evolve} onAscend={ascend} />}
           <SeasonPanel season={state.season} me={profile.user} onOpenPlayer={(u) => void openPlayer(u)} />
-          <Ecosystem players={state.ecosystem} region={state.region.name} />
+          <Ecosystem info={state.ecosystem} region={state.region.name} />
         </>
       )}
     </main>

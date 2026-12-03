@@ -41,7 +41,13 @@ Gra jest skończona jako kod działający lokalnie (`npm run dev`). Poniżej to,
 - [ ] Zapis wyniku sezonu to odczyt-modyfikacja-zapis bez blokady (możliwy wyścig przy równoległych raportach).
 - [ ] Karta gracza jest jawna dla każdego zalogowanego; sprawdzić w Devvit Rules, czy ujawnianie statystyk graczy jest dozwolone.
 - [ ] PNG jest pobierany lokalnie (Devvit webview może blokować pobieranie); publikacja obrazka jako komentarza wymaga osobnej obsługi w Reddit API.
-- [ ] Nie zrobione (z analizy): ukrywanie cudzych gatunków do końca dnia (kontrowanie o 23:50 nadal się opłaca).
+
+## 2e. Tajność, boty, nagrody, godzina
+- [ ] Godzina nocy jest stała: 05:00 UTC (północ w USA, 06:00 w Polsce zimą). Latem czas wschodnich USA przesuwa się o godzinę względem UTC; w razie potrzeby zmienić `NIGHT_HOUR_UTC` w `src/shared/clock.ts`. Harmonogram Chronicle w Devvit trzeba ustawić na 05:05 UTC.
+- [ ] Praktyka i Smart start liczą się na graczach z poprzedniej nocy (nie z dzisiejszej, bo ta jest tajna), więc wynik może się różnić od prawdziwej nocy. Pomiar: boty obniżają przeżywalność w pustym ekosystemie (przy jednym graczu ok. 87% z tarczą i ok. 50% bez, dla losowych buildów).
+- [ ] Boty to dzikie drapieżniki (do 3, gdy graczy jest mniej niż 5); jeśli któryś zostanie nemezis, jego gatunek nie jest pokazywany, bo bot nie ma raportu.
+- [ ] Zamknięcie sezonu (tytuł, flair, bonus za cel) odbywa się przy pierwszym wejściu po jego końcu; równoległe wejścia mogą je zdublować (nie testowane).
+- [ ] Samouczek pierwszej nocy pokazuje się raz na sesję przeglądarki (nie zapamiętuje „widziałem").
 
 ## 3. Z projektu, czego nie zrobiłem
 - [ ] **Linia „co dalej” i prośba o subskrypcję na karcie wyniku** (były w specyfikacji `docs/superpowers/specs/2026-12-03-gazette-flow-reddit-design.md`, ale nie zostały zbudowane).

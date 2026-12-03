@@ -7,7 +7,7 @@ const HINT_TEXT: Record<HintStep, string> = {
   evolve: 'You earned evolution points by surviving. Spend them on any trait. Upgrades stay while your species lives.',
   design: 'Step 1: spread 10 DNA points, pick a diet and name it. Or press Smart start (once a day).',
   test: 'Step 2: this is a practice night under tonight’s forecast. The real night may differ. Tweak and test as often as you like.',
-  release: 'Step 3: release your species. At midnight UTC every species in the ecosystem fights to survive.',
+  release: 'Step 3: release your species. At midnight in the US East every species in the ecosystem fights to survive.',
 };
 
 const KEY = 'primordial-hints';

@@ -11,9 +11,9 @@ Cel: gdy sędzia otworzy demo post, ma zobaczyć żywy ekosystem, prawdziwych ry
 |---|---|
 | 5–6.12 | Zaproście znajomych do subreddita testowego i wyślijcie krótką instrukcję (niżej). |
 | 6.12 wieczorem | Każdy wypuszcza gatunek („Release into the wild”). To będzie pierwsza prawdziwa noc. |
-| 7.12 rano (po północy UTC) | Pierwsza noc jest rozstrzygnięta. Każdy wchodzi do gry i czyta swój raport (dzięki temu dostaje punkt ewolucji). |
+| 7.12 rano (po godz. 05:00 UTC (06:00 w Polsce)) | Pierwsza noc jest rozstrzygnięta. Każdy wchodzi do gry i czyta swój raport (dzięki temu dostaje punkt ewolucji). |
 | 7.12 | Nagrywanie filmu i test „Watch last night” z prawdziwymi rywalami. Znajomi wypuszczają drugi gatunek (np. po ewolucji). |
-| 8.12 | Rezerwa i zgłoszenie. Druga noc rozstrzyga się po północy UTC (8.12 o 1:00 czasu polskiego), jeśli będzie potrzebna. |
+| 8.12 | Rezerwa i zgłoszenie. Druga noc rozstrzyga się po godz. 05:00 UTC (06:00 w Polsce) (8.12 o 6:00 czasu polskiego), jeśli będzie potrzebna. |
 
 ## Instrukcja dla znajomych (do wklejenia)
 > Wejdź do posta z grą Primordial w subreddicie <nazwa>. Naciśnij „Smart start” albo ustaw 10 punktów DNA, nazwij gatunek i naciśnij „Next: practice night”, a potem „Release into the wild”. Rano wróć i przeczytaj, co się stało. Jeśli przeżyjesz, wydaj punkt ewolucji i wypuść gatunek ponownie. Nie musisz nic więcej.

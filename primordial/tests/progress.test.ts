@@ -4,6 +4,9 @@ import { forecastEnvironment } from '../src/shared/environment';
 import { validateDna } from '../src/shared/dna';
 import { WILD_SPECIES } from '../src/shared/wild';
 import { checkName } from '../src/shared/names';
+import { botCount, botsFor } from '../src/shared/bots';
+import { dayEndsAt, gameDayKey } from '../src/shared/clock';
+import { revenge } from '../src/shared/rivals';
 import { goalTarget, nightPoints, seasonIndex, seasonRange } from '../src/shared/season';
 
 const start = new Date('2026-12-02T12:00:00Z');
@@ -133,5 +136,67 @@ describe('what a player reads', () => {
     }
     expect(lines).toBeGreaterThan(10);
     expect(repeats / lines).toBeLessThan(0.35);
+  });
+});
+
+describe('night at 05:00 UTC (midnight US East, 06:00 in Poland)', () => {
+  it('moves the day boundary and reports when the night ends', () => {
+    expect(gameDayKey(new Date('2026-12-05T04:59:00Z'))).toBe('2026-12-04');
+    expect(gameDayKey(new Date('2026-12-05T05:00:00Z'))).toBe('2026-12-05');
+    expect(dayEndsAt('2026-12-05')).toBe('2026-12-06T05:00:00.000Z');
+  });
+});
+
+describe('wild hunters (bots) in quiet ecosystems', () => {
+  it('join only when few players take part, are the same every time, and can be a nemesis or be outlived', () => {
+    expect(botCount(1)).toBe(3);
+    expect(botCount(4)).toBe(1);
+    expect(botCount(5)).toBe(0);
+    const bots = botsFor('2026-12-05', 0, 2);
+    expect(bots).toEqual(botsFor('2026-12-05', 0, 2));
+    expect(bots.every((b) => b.wild && b.bot && b.diet === 'meat' && b.owner.startsWith('bot:'))).toBe(true);
+    expect(revenge({ 'bot:Old Snapper': { ateMe: 12, iAte: 0 } }, {}, ['bot:Old Snapper'], true)?.how).toBe('outlive');
+  });
+
+  it('are part of the resolved night but never of the Hall of Fame feuds', async () => {
+    let now = start;
+    const game = new GameService(new MemoryStore(), () => now);
+    await game.release('kasia', hunter);
+    now = new Date(now.getTime() + 86_400_000);
+    await game.state('kasia'); // resolves the night
+    const spec = await game.spectate('kasia');
+    expect(spec.report.night.species.some((s) => s.bot)).toBe(true);
+    expect((await game.hall('kasia')).feuds.every((f) => !f.a.startsWith('bot:') && !f.b.startsWith('bot:'))).toBe(true);
+  });
+});
+
+describe('tonight stays secret', () => {
+  it('practice nights and the nemesis never show what others entered tonight', async () => {
+    const game = new GameService(new MemoryStore(), () => start);
+    await game.release('marek', { name: 'Hidden One', dna: { size: 8, speed: 1, armor: 1, senses: 0 }, diet: 'meat' });
+    const trial = await game.trial('kasia', hunter);
+    expect(trial.ok && trial.value.report.night.species.some((s) => s.name === 'Hidden One')).toBe(false);
+    const state = await game.state('kasia');
+    expect(JSON.stringify(state)).not.toContain('Hidden One');
+    expect(state.ecosystem.players).toBe(1);
+  });
+});
+
+describe('season rewards', () => {
+  it('crowns the champion with a title and flair, and a reached goal gives everyone a bonus point', async () => {
+    const store = new MemoryStore();
+    let now = new Date('2026-11-05T12:00:00Z'); // season 0
+    const game = new GameService(store, () => now);
+    await game.release('kasia', hunter);
+    await store.hSet('season:0:scores', 'kasia', JSON.stringify({ user: 'kasia', species: 'Big Hunter', points: 50, nights: 4, survived: 4 }));
+    await store.hSet('season:0:goal', 'survived', '99'); // goal reached
+    now = new Date('2026-11-09T12:00:00Z'); // season 1
+    await game.state('kasia');
+    await game.state('kasia'); // closing happens once
+    const p = (await game.state('kasia')).profile;
+    expect(p.seasonTitles).toBe(1);
+    const info = await game.seasonInfo('kasia');
+    expect(info.goalLastWeek).toBe(true);
+    expect(info.lastWinner?.user).toBe('kasia');
   });
 });

@@ -2,7 +2,7 @@
 
 **Design a creature. Reddit's ecosystem decides if it lives.**
 
-Primordial is a daily pixel-art evolution game built for Reddit's *Game of the Day* hackathon. Every day you design one species and release it into a shared ecosystem. At 00:00 UTC every species, yours, other players' and a few clearly marked wild ones, competes for survival. In the morning you read what happened: a population chart, a short story in the voice of a nature documentary, who ate whom, and a result card you can paste into a comment.
+Primordial is a daily pixel-art evolution game built for Reddit's *Game of the Day* hackathon. Every day you design one species and release it into a shared ecosystem. At midnight US East (05:00 UTC, 06:00 in Poland) every species, yours, other players' and a few clearly marked wild ones, competes for survival. In the morning you read what happened: a population chart, a short story in the voice of a nature documentary, who ate whom, and a result card you can paste into a comment.
 
 ## For judges: a 2-minute tour
 
@@ -18,7 +18,7 @@ A night is a short path: **Evolve** (only when you have points) → **Design** �
 
 1. **Design:** spread **10 DNA points** over four traits: Size, Speed, Armor, Senses. Pick a diet: Plants, Meat or Scavenger. Name your species (or roll a random name). "Smart start" fills it in with a build that should survive tonight.
 2. **Test:** a practice night shows how your species would do against tonight's ecosystem, **under the forecast, which can be wrong**. Tweak and test as often as you like.
-3. **Release:** enter tonight. You can still tweak until midnight UTC.
+3. **Release:** enter tonight. You can still tweak until midnight US East.
 4. **Morning:** come back for your report. Survived? Your dynasty grows and you earn an evolution point. Extinct? You get a fossil and a one-tap suggestion for what to change.
 
 ## The rules of nature
@@ -64,6 +64,13 @@ Every night has a **Daily Gazette**: a headline picked from the results (a mass 
 ## Seasons, community goal, player cards, picture card
 Every week is a **season**: each night scores points (1 for taking part, 10 for surviving, up to 10 for hunting, 5 for a revenge). The Hall of Fame and the "Released" screen show the standings and last week's champion, so new players can win from day one. A **community goal** asks everyone together to survive a number of nights that week (15, or 4 per player who took part). Tap any u/name to open that player's **card** (species, dynasty, crowns, fossils, nemesis). **Smart start** works once a day; "Random" is always available. "Save as picture" draws the result card as a PNG.
 
+## Secrecy, wild hunters, rewards, timing
+- **The night ends at 05:00 UTC** (midnight US East in winter, 06:00 in Poland). The game shows the end in your own time zone.
+- **Tonight's builds are secret** until the night is over: the Design screen shows only how many species entered and what they eat. Practice nights and Smart start run against the last night's players, so nobody can read tonight's entries by practising.
+- **Wild hunters** (clearly marked bots) join when fewer than five players take part, up to three, so rivalry and revenge work in a quiet ecosystem. They can be your nemesis and can be outlived, but never appear in the Hall of Fame feuds.
+- **Rewards:** the season champion gets a 🏆 flair and a title on their card; if the community goal is reached, everyone who survives a night the next week gets a bonus evolution point.
+- **Onboarding:** the first night report explains what happened; an extinction screen shows what you have already achieved.
+
 ## Event knowledge, weather and ascension
 Events that last several nights say so ("night 2 of 3") and the forecast is certain while they go on. Four nights in ten add weather (bright moon, strong wind...) that nudges the numbers. Rare events (the Great Dying, volcanic winter, a golden age) are announced a day ahead with a chance, and sometimes the omen is a false alarm. After a lineage earns all 10 evolution points it can **ascend**: levels reset, two points come back and the species wears a golden crown for good (up to 5; the Hall of Fame has a "Most ascended" board).
 
@@ -73,7 +80,7 @@ Leaderboards for the longest dynasty, the biggest population and the top hunters
 
 ## Reddit features
 
-Behind one interface (`RedditActions`): a flair "🧬 Dynasty N" after each night, a **Post as comment** button on the result card (copying is the fallback), the player's Snoovatar on the card, a daily **Chronicle** post built from the Gazette, and a **feed card** (`/splash.html`) with tonight's forecast, the number of species and a countdown to 00:00 UTC.
+Behind one interface (`RedditActions`): a flair "🧬 Dynasty N" after each night, a **Post as comment** button on the result card (copying is the fallback), the player's Snoovatar on the card, a daily **Chronicle** post built from the Gazette, and a **feed card** (`/splash.html`) with tonight's forecast, the number of species and a countdown to the night.
 
 **Status:** these run locally against a stand-in that only records what it was asked to do (`/api/dev/actions`). The real Devvit version is an unverified draft in `devvit-draft/`. See `TODO.md`.
 
@@ -101,7 +108,7 @@ npm run build    # typecheck + production build
 | `devvit-draft` | An unverified draft of the Devvit side (server routes and Reddit actions). Not type-checked, not part of the build. |
 | `tests` | Simulation determinism and cycle, balance gates (no diet, specialty or evolution level dominates), the game service, evolution, events, gazette, narrator, sprites, the Reddit layer, spectator mode. |
 
-Design decisions worth knowing: the server never trusts the client for DNA, evolution levels or results; the night is resolved lazily on the first visit after midnight UTC, so the game does not depend on a background scheduler; and the Reddit-specific code sits behind one small interface so the game runs without it.
+Design decisions worth knowing: the server never trusts the client for DNA, evolution levels or results; the night is resolved lazily on the first visit after the night ends (05:00 UTC), so the game does not depend on a background scheduler; and the Reddit-specific code sits behind one small interface so the game runs without it.
 
 ## Docs
 

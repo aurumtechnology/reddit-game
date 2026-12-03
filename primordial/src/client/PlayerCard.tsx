@@ -1,6 +1,7 @@
 import { spriteDna } from '../shared/evolution';
 import type { PlayerCard as Card } from '../shared/game';
 import { CreatureSprite } from './CreatureSprite';
+import { displayUser, isBot } from './who';
 
 /** A player's public page: their species, lineage, crowns and fossils. */
 export function PlayerCard({ card, onBack, onOpenPlayer }: { card: Card; onBack: () => void; onOpenPlayer: (user: string) => void }) {
@@ -28,14 +29,18 @@ export function PlayerCard({ card, onBack, onOpenPlayer }: { card: Card; onBack:
           <li>Dynasty now: {card.lineageDays} night{card.lineageDays === 1 ? '' : 's'} (best {card.bestLineage})</li>
           <li>Nights played: {card.nights} · Extinctions: {card.extinctions}</li>
           <li>Eaten: {card.totalEaten} · Biggest population: {card.bestPeak}</li>
-          <li>Crowns: {card.ascensions}</li>
+          <li>Crowns: {card.ascensions}{card.seasonTitles > 0 ? ` · Season titles: ${card.seasonTitles}` : ''}</li>
           {card.season && <li>This season: #{card.season.rank} with {card.season.points} points</li>}
           {card.nemesis && (
             <li>
               Nemesis:{' '}
-              <button type="button" className="link" onClick={() => onOpenPlayer(card.nemesis as string)}>
-                u/{card.nemesis}
-              </button>
+              {isBot(card.nemesis) ? (
+                displayUser(card.nemesis)
+              ) : (
+                <button type="button" className="link" onClick={() => onOpenPlayer(card.nemesis as string)}>
+                  u/{card.nemesis}
+                </button>
+              )}
             </li>
           )}
         </ul>

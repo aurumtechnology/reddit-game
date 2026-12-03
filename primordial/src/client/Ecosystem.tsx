@@ -1,38 +1,56 @@
-import type { Species } from '../shared/types';
+import type { EcosystemInfo } from '../shared/game';
 import { WILD_SPECIES } from '../shared/wild';
-import { spriteDna } from '../shared/evolution';
-import { CreatureSprite } from './CreatureSprite';
 
-/** Everyone who has entered tonight's ecosystem, plus the wild species that keep it alive. */
-export function Ecosystem({ players, region }: { players: Species[]; region?: string }) {
-  const shown = [...players].slice(0, 24);
+/** How many species entered tonight and what they eat. The builds stay secret until the night is over. */
+export function Ecosystem({ info, region }: { info: EcosystemInfo; region?: string }) {
+  const { diets } = info;
   return (
     <section className="panel" aria-label="Tonight's ecosystem">
       <p className="eyebrow">Tonight{region ? ` in ${region}` : "'s ecosystem"}</p>
-      <p className="hint">
-        {players.length} player species and {WILD_SPECIES.length} wild ones will share the night.
+      <p className="story">
+        {info.players} player species have entered: {diets.plants} plant eater{diets.plants === 1 ? '' : 's'}, {diets.meat} hunter{diets.meat === 1 ? '' : 's'}, {diets.scavenger} scavenger
+        {diets.scavenger === 1 ? '' : 's'}.
       </p>
-      <ul className="eco-list">
-        {shown.map((s) => (
-          <li key={s.id}>
-            <CreatureSprite dna={spriteDna(s)} evo={s.evo} crowns={s.crowns} diet={s.diet} name={s.name} width={64} />
-            <span>
-              <strong>{s.name}</strong>
-              <br />
-              <span className="hint">u/{s.owner}</span>
-            </span>
-          </li>
-        ))}
-        {WILD_SPECIES.map((s) => (
-          <li key={s.id} className="wild">
-            <CreatureSprite dna={spriteDna(s)} evo={s.evo} crowns={s.crowns} diet={s.diet} name={s.name} width={64} />
-            <span>
-              <strong>{s.name}</strong>
-              <br />
-              <span className="hint">wild</span>
-            </span>
-          </li>
-        ))}
+      <p className="hint">
+        Their builds stay secret until the night is over. {WILD_SPECIES.length} wild species share the night, and when few players take part, wild hunters join so nobody
+        is alone out there.
+      </p>
+    </section>
+  );
+}
+
+export function FirstNightGuide({ onClose }: { onClose: () => void }) {
+  return (
+    <section className="panel guide" aria-label="Your first night">
+      <p className="eyebrow">Your first night: what just happened?</p>
+      <ul className="facts">
+        <li>The chart shows every species through the night. Yours is highlighted.</li>
+        <li>The story names who ate whom. Eaten by a player? That player may become your nemesis.</li>
+        <li>Surviving earns an evolution point. Spend it before you release again.</li>
+        <li>Your beginner shield protects you for three nights. After that, design for the forecast.</li>
+        <li>Every week is a season: survive, hunt and take revenge to climb the table.</li>
+      </ul>
+      <button type="button" className="btn btn-primary wide" onClick={onClose}>
+        Got it
+      </button>
+    </section>
+  );
+}
+
+export function ExtinctionPanel({ profile, fossilName }: { profile: { bestLineage: number; bestPeak: number; totalEaten: number; ascensions: number; lastLegacy: number; extinctions: number }; fossilName: string }) {
+  return (
+    <section className="panel" aria-label="Your record">
+      <p className="eyebrow">Not the end</p>
+      <p className="story">
+        {fossilName} joins the museum as a fossil. What you have already achieved stays:
+      </p>
+      <ul className="facts">
+        <li>Longest dynasty: {profile.bestLineage} night{profile.bestLineage === 1 ? '' : 's'}</li>
+        <li>Biggest population: {profile.bestPeak}</li>
+        <li>Eaten in total: {profile.totalEaten}</li>
+        {profile.ascensions > 0 && <li>Crowns: {profile.ascensions}</li>}
+        {profile.lastLegacy > 0 && <li>Legacy: {profile.lastLegacy} evolution point{profile.lastLegacy === 1 ? '' : 's'} carried to the new lineage</li>}
+        <li>Fossils in the museum: {profile.extinctions}</li>
       </ul>
     </section>
   );

@@ -17,9 +17,8 @@ describe('regions', () => {
     const last = await game.state(`p${REGION_SIZE + 4}`);
     expect(first.region.id).toBe(0);
     expect(last.region.id).toBe(1);
-    expect(first.ecosystem).toHaveLength(REGION_SIZE);
-    expect(last.ecosystem).toHaveLength(5);
-    expect(first.ecosystem.some((s) => s.owner === `p${REGION_SIZE + 4}`)).toBe(false);
+    expect(first.ecosystem.players).toBe(REGION_SIZE);
+    expect(last.ecosystem.players).toBe(5);
     // Releasing again keeps the same region and does not take another place.
     await game.release('p00', input('Again'));
     expect((await game.state('p00')).region.id).toBe(0);

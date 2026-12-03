@@ -26,6 +26,7 @@ export interface Species {
   diet: Diet;
   wild: boolean;
   shielded?: boolean; // first species of a player: predators hit it less
+  bot?: boolean; // a wild hunter that joins quiet ecosystems
   crowns?: number; // times the lineage ascended; shown as a golden crown
 }
 

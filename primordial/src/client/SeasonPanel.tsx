@@ -52,6 +52,7 @@ export function SeasonPanel({ season, onOpenPlayer }: Props) {
       <div className="meter" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Community goal progress">
         <span style={{ width: `${pct}%` }} />
       </div>
+      {season.goalLastWeek && <p className="hint">Last week's goal was reached: everyone who survives a night this week gets a bonus evolution point.</p>}
       {season.lastWinner && (
         <p className="hint">
           Last season's champion: <Name user={season.lastWinner.user} onOpen={onOpenPlayer} /> with {season.lastWinner.points} points.
