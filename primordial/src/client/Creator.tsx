@@ -42,9 +42,11 @@ interface Props {
   smartUsed: boolean;
   /** A plain random build, as often as you like. */
   onRandom: () => void;
+  /** One tap: Smart start, then release. Left out when it does not apply. */
+  onPlayNow?: () => void;
 }
 
-export function Creator({ draft, onChange, forecast, busy, error, onNext, evo, crowns, sceneId, lastNight, omen, onQuickStart, smartUsed, onRandom }: Props) {
+export function Creator({ draft, onChange, forecast, busy, error, onNext, evo, crowns, sceneId, lastNight, omen, onQuickStart, smartUsed, onRandom, onPlayNow }: Props) {
   const [diceCount, setDiceCount] = useState(1);
   const used = TRAITS.reduce((sum, t) => sum + draft.dna[t], 0);
   const left = TOTAL_DNA - used;
@@ -62,6 +64,14 @@ export function Creator({ draft, onChange, forecast, busy, error, onNext, evo, c
 
   return (
     <section className="panel" aria-label="Species designer">
+      {onPlayNow && (
+        <div className="play-now">
+          <button type="button" className="btn btn-primary wide" onClick={onPlayNow} disabled={busy}>
+            Play now
+          </button>
+          <p className="hint">Picks the best build for tonight and releases it. Or design your own below.</p>
+        </div>
+      )}
       <Stage envId={sceneId}>
         <CreatureSprite dna={spriteDna({ dna: draft.dna, evo })} evo={evo} crowns={crowns} diet={draft.diet} name={draft.name || 'creature'} width={224} />
       </Stage>

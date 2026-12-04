@@ -170,6 +170,17 @@ export function App() {
       await refresh(); // it works once a day: the button needs the new state
     });
 
+  /** Smart start and release in one tap. If Smart start was used today, releases the current build. */
+  const playNow = () =>
+    run(async () => {
+      sfx('click');
+      const chosen = profile.smartDay === state.today ? draft : await api.smartStart();
+      await api.release(chosen);
+      sfx('release');
+      await load();
+      setView('released');
+    });
+
   const randomDraft = () => {
     const seed = Date.now() % 1_000_000;
     const build = randomBuild(seed);
@@ -268,8 +279,6 @@ export function App() {
 
       {import.meta.env.DEV && <DevBar today={state.today} onChange={() => void load()} />}
 
-      {view === 'report' && state.report && profile.nights === 1 && !guideSeen && <FirstNightGuide onClose={() => setGuideSeen(true)} />}
-
       {view === 'report' && state.report && state.report.fate.kind === 'extinct' && <ExtinctionPanel profile={profile} fossilName={state.report.species.name} />}
 
       {view === 'report' && state.report && (
@@ -288,6 +297,8 @@ export function App() {
           primaryLabel="Design tonight's species"
         />
       )}
+
+      {view === 'report' && state.report && profile.nights === 1 && !guideSeen && <FirstNightGuide onClose={() => setGuideSeen(true)} />}
 
       {view === 'play' && (
         <>
@@ -313,6 +324,7 @@ export function App() {
               lastNight={`Last night: ${state.lastNight.name} (night ${state.lastNight.night} of ${state.lastNight.total}).`}
               omen={state.omen ? `Omen: ${state.omen.name} may strike tomorrow night (${state.omen.chance}% sure). Prepare.` : null}
               onQuickStart={() => void smartStart()}
+              onPlayNow={!state.entry && (profile.smartDay !== state.today || dnaValid) ? () => void playNow() : undefined}
               smartUsed={profile.smartDay === state.today}
               onRandom={randomDraft}
               draft={draft}
@@ -416,9 +428,13 @@ export function App() {
               Tweak it before midnight
             </button>
           </section>
-          {profile.hasPlayed && <EvolutionPanel profile={profile} busy={busy} onEvolve={evolve} onAscend={ascend} />}
-          <SeasonPanel season={state.season} me={profile.user} onOpenPlayer={(u) => void openPlayer(u)} />
-          <Ecosystem info={state.ecosystem} region={state.region.name} />
+          {profile.hasPlayed && profile.evoPoints > 0 && <EvolutionPanel profile={profile} busy={busy} onEvolve={evolve} onAscend={ascend} />}
+          <details className="more">
+            <summary className="btn btn-ghost">More: season and tonight's ecosystem</summary>
+            {profile.hasPlayed && profile.evoPoints === 0 && <EvolutionPanel profile={profile} busy={busy} onEvolve={evolve} onAscend={ascend} />}
+            <SeasonPanel season={state.season} me={profile.user} onOpenPlayer={(u) => void openPlayer(u)} />
+            <Ecosystem info={state.ecosystem} region={state.region.name} />
+          </details>
         </>
       )}
     </main>

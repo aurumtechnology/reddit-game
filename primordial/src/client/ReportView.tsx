@@ -34,7 +34,7 @@ function prefersReducedMotion(): boolean {
  */
 export function ReportView({ report, practice, chips = [], streak = null, snoovatarUrl = null, onShare, onApplySuggestion, onPrimary, primaryLabel, onBack, backLabel = 'Back', eyebrow, spectator = false }: Props) {
   const { fate, story } = report;
-  const total = 3 + story.lines.length; // headline, card, chart, then each story line
+  const total = 3; // headline, card, diorama. The rest sits under "More".
   const instant = practice || prefersReducedMotion();
   const [shown, setShown] = useState(instant ? total + 1 : 0);
 
@@ -58,22 +58,7 @@ export function ReportView({ report, practice, chips = [], streak = null, snoova
       </p>
       {visible(0) && <h2 className="headline">{story.headline}</h2>}
       {visible(1) && <ResultCard report={report} chips={chips} streak={streak} snoovatarUrl={snoovatarUrl} onShare={practice ? undefined : onShare} />}
-      {visible(2) && (
-        <>
-          <Diorama sim={report.night.sim} species={report.night.species} mineId={report.species.id} durationMs={practice ? 8000 : 11000} />
-          <details className="chart-toggle">
-            <summary>Show population chart</summary>
-            <PopulationChart lines={report.chart} durationMs={800} />
-          </details>
-        </>
-      )}
-      {story.lines.map((line, i) =>
-        visible(3 + i) ? (
-          <p className="story" key={i}>
-            {line}
-          </p>
-        ) : null,
-      )}
+      {visible(2) && <Diorama sim={report.night.sim} species={report.night.species} mineId={report.species.id} durationMs={practice ? 8000 : 11000} />}
       {done && (
         <p className="sr-only" role="status">
           Night report ready. {report.species.name}: {fate.kind === 'extinct' ? 'extinct' : `${Math.round(report.result.start)} to ${Math.round(report.result.end)}, ${fate.kind}`}.
@@ -91,7 +76,6 @@ export function ReportView({ report, practice, chips = [], streak = null, snoova
               {fate.suggestion.label}
             </button>
           )}
-          <GazettePanel gazette={report.gazette} collapsible />
           <div className="actions">
             {onBack && (
               <button type="button" className="btn btn-ghost" onClick={onBack}>
@@ -102,6 +86,16 @@ export function ReportView({ report, practice, chips = [], streak = null, snoova
               {primaryLabel}
             </button>
           </div>
+          <details className="more">
+            <summary className="btn btn-ghost">More: story, chart and Gazette</summary>
+            {story.lines.map((line, i) => (
+              <p className="story" key={i}>
+                {line}
+              </p>
+            ))}
+            <PopulationChart lines={report.chart} durationMs={800} />
+            <GazettePanel gazette={report.gazette} />
+          </details>
         </>
       )}
     </section>
