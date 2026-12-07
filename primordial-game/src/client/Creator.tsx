@@ -3,7 +3,7 @@ import { DIETS, TOTAL_DNA, TRAITS } from '../shared/dna';
 import { randomName } from '../shared/names';
 import type { Diet, Dna, Evo } from '../shared/types';
 import type { SpeciesDraft } from './api';
-import { spriteDna } from '../shared/evolution';
+import { EVO_INFO, EVO_TRAITS, evoTotal, spriteDna } from '../shared/evolution';
 import { CreatureSprite } from './CreatureSprite';
 import { Stage } from './Stage';
 
@@ -108,20 +108,32 @@ export function Creator({ draft, onChange, forecast, busy, error, onNext, evo, c
               <button type="button" className="btn btn-round" onClick={() => bump(t, -1)} disabled={draft.dna[t] === 0} aria-label={`Less ${TRAIT_INFO[t].label}`}>
                 {'−'}
               </button>
-              <strong className="trait-value">{draft.dna[t]}</strong>
+              <strong className="trait-value">
+                {draft.dna[t]}
+                {evo[t] > 0 && <span className="evo-bonus" title="From evolution: kept while the lineage lives"> +{evo[t]}</span>}
+              </strong>
               <button type="button" className="btn btn-round" onClick={() => bump(t, 1)} disabled={left === 0} aria-label={`More ${TRAIT_INFO[t].label}`}>
                 +
               </button>
             </span>
           </div>
           <div className="blocks" aria-hidden="true">
-            {Array.from({ length: TOTAL_DNA }, (_, i) => (
-              <span key={i} className={i < draft.dna[t] ? 'on' : ''} />
+            {Array.from({ length: TOTAL_DNA + evo[t] }, (_, i) => (
+              <span key={i} className={i < draft.dna[t] ? 'on' : i < draft.dna[t] + evo[t] ? 'evo-on' : ''} />
             ))}
           </div>
           <p className="hint">{TRAIT_INFO[t].hint}</p>
         </div>
       ))}
+
+      {evoTotal(evo) > 0 && (
+        <p className="hint evo-line">
+          Evolution is added on top of your DNA ({'★'} gold):{' '}
+          {EVO_TRAITS.filter((t) => evo[t] > 0)
+            .map((t) => `${EVO_INFO[t].label} +${evo[t]}`)
+            .join(', ')}
+        </p>
+      )}
 
       <div className="diets" role="radiogroup" aria-label="Diet">
         {DIETS.map((d) => (

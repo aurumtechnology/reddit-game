@@ -196,3 +196,6 @@ svg { image-rendering: pixelated; }
 .run-progress .now { color: #ffd166; }
 .run-history { text-align: left; margin: 10px 0; padding-left: 1.2em; line-height: 1.6; }
 .btn-run { border-color: #ffd166; color: #ffd166; }
+.blocks span.evo-on { background: #ffd166; box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.3), inset 2px 2px 0 rgba(255, 255, 255, 0.4); }
+.evo-bonus { color: #ffd166; }
+.evo-line { color: #ffd166; }
