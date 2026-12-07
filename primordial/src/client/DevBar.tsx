@@ -40,6 +40,9 @@ export function DevBar({ today, onChange }: { today: string; onChange: () => voi
         <button type="button" className="btn" onClick={() => void act('Seed players', api.dev.seed)}>
           Seed 4 players
         </button>
+        <button type="button" className="btn" onClick={() => void act('Demo', api.dev.demo)}>
+          Demo: 5 nights
+        </button>
         <button type="button" className="btn btn-ghost" onClick={() => void act('Reset', api.dev.reset)}>
           Reset
         </button>

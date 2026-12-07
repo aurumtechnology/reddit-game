@@ -57,6 +57,11 @@ export function createHandlers(game: GameService) {
       const result = await game.evolve(user, trait);
       return result.ok ? { status: 200, json: { profile: result.value } } : { status: 400, json: { error: result.error } };
     },
+    /** For moderators: fills the first region with five nights of sample history for the judges. Runs once. */
+    async seedDemo(): Promise<HandlerResponse> {
+      const result = await game.seedDemo();
+      return result.ok ? { status: 200, json: result.value } : { status: 400, json: { error: result.error } };
+    },
     async ascend(user: string | null): Promise<HandlerResponse> {
       if (!user) return unauthenticated;
       const result = await game.ascend(user);
@@ -67,6 +72,26 @@ export function createHandlers(game: GameService) {
       void body;
       const result = await game.smartStart(user);
       return result.ok ? { status: 200, json: result.value } : { status: 400, json: { error: result.error } };
+    },
+    /** The 5-night run (a sandbox): its state, the next night, spending a point, starting over. */
+    async run(user: string | null): Promise<HandlerResponse> {
+      if (!user) return unauthenticated;
+      return { status: 200, json: await game.runState(user) };
+    },
+    async runNight(user: string | null, body: unknown): Promise<HandlerResponse> {
+      if (!user) return unauthenticated;
+      const result = await game.runNight(user, (body ?? {}) as Record<string, unknown> as never);
+      return result.ok ? { status: 200, json: result.value } : { status: 400, json: { error: result.error } };
+    },
+    async runEvolve(user: string | null, body: unknown): Promise<HandlerResponse> {
+      if (!user) return unauthenticated;
+      const trait = typeof body === 'object' && body !== null ? (body as Record<string, unknown>).trait : undefined;
+      const result = await game.runEvolve(user, trait);
+      return result.ok ? { status: 200, json: result.value } : { status: 400, json: { error: result.error } };
+    },
+    async runReset(user: string | null): Promise<HandlerResponse> {
+      if (!user) return unauthenticated;
+      return { status: 200, json: await game.runReset(user) };
     },
     /** A player's public card. Needs a login like the rest of the game, but shows only public facts. */
     async player(user: string | null, name: unknown): Promise<HandlerResponse> {

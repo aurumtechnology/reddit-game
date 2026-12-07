@@ -42,9 +42,13 @@ interface Props {
   smartUsed: boolean;
   /** A plain random build, as often as you like. */
   onRandom: () => void;
+  /** Label of the main button. */
+  nextLabel?: string;
+  /** Hides Smart start (the 5-night run has no daily forecast to tune against). */
+  hideSmart?: boolean;
 }
 
-export function Creator({ draft, onChange, forecast, busy, error, onNext, evo, crowns, sceneId, lastNight, omen, onQuickStart, smartUsed, onRandom }: Props) {
+export function Creator({ draft, onChange, forecast, busy, error, onNext, evo, crowns, sceneId, lastNight, omen, onQuickStart, smartUsed, onRandom, nextLabel = 'Next: practice night', hideSmart = false }: Props) {
   const [diceCount, setDiceCount] = useState(1);
   const used = TRAITS.reduce((sum, t) => sum + draft.dna[t], 0);
   const left = TOTAL_DNA - used;
@@ -139,14 +143,16 @@ export function Creator({ draft, onChange, forecast, busy, error, onNext, evo, c
       )}
 
       <div className="actions">
-        <button type="button" className="btn btn-ghost" onClick={onQuickStart} disabled={busy || smartUsed} title="Tries six builds against tonight's forecast and picks the best. Once a day.">
-          {smartUsed ? 'Smart start (used today)' : 'Smart start'}
-        </button>
+        {!hideSmart && (
+          <button type="button" className="btn btn-ghost" onClick={onQuickStart} disabled={busy || smartUsed} title="Tries six builds against tonight's forecast and picks the best. Once a day.">
+            {smartUsed ? 'Smart start (used today)' : 'Smart start'}
+          </button>
+        )}
         <button type="button" className="btn btn-ghost" onClick={onRandom} disabled={busy}>
           Random
         </button>
         <button type="button" className="btn btn-primary" onClick={onNext} disabled={busy || left !== 0}>
-          Next: practice night
+          {nextLabel}
         </button>
       </div>
     </section>

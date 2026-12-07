@@ -1,0 +1,443 @@
+import { useEffect, useState } from 'react';
+import { randomBuild, shiftDna, TOTAL_DNA, TRAITS } from '../shared/dna';
+import type { EvoTrait } from '../shared/evolution';
+import { spriteDna } from '../shared/evolution';
+import type { Hall as HallData, PlayerCard as PlayerCardData, Report, Spectate } from '../shared/game';
+import { randomName } from '../shared/names';
+import { api, type GameState, type SpeciesDraft } from './api';
+import { Creator } from './Creator';
+import { CreatureSprite } from './CreatureSprite';
+import { DevBar } from './DevBar';
+import { Ecosystem, ExtinctionPanel, FirstNightGuide } from './Ecosystem';
+import { displayUser } from './who';
+import { EvolutionPanel } from './EvolutionPanel';
+import { FiveNights } from './FiveNights';
+import { Hall } from './Hall';
+import { PlayerCard } from './PlayerCard';
+import { SeasonPanel } from './SeasonPanel';
+import { Hints } from './Hints';
+import { NemesisPanel } from './NemesisPanel';
+import { ReportView } from './ReportView';
+import { isSoundOn, setSoundOn, sfx } from './sound';
+import { Stage } from './Stage';
+import { Stepper, type StepId } from './Stepper';
+
+type View = 'loading' | 'report' | 'play' | 'released' | 'hall' | 'watch' | 'player' | 'run';
+
+function startingDraft(state: GameState): SpeciesDraft {
+  const prev = state.entry ?? state.profile.lastSpecies;
+  if (prev) return { name: prev.name, dna: prev.dna, diet: prev.diet };
+  const seed = Date.now() % 1_000_000;
+  const build = randomBuild(seed);
+  return { name: randomName(seed + 1), dna: build.dna, diet: build.diet };
+}
+
+export function App() {
+  const [state, setState] = useState<GameState | null>(null);
+  const [view, setView] = useState<View>('loading');
+  const [step, setStep] = useState<StepId>('design');
+  const [draft, setDraft] = useState<SpeciesDraft | null>(null);
+  const [trial, setTrial] = useState<Report | null>(null);
+  const [hall, setHall] = useState<HallData | null>(null);
+  const [watch, setWatch] = useState<Spectate | null>(null);
+  const [viewBeforeHall, setViewBeforeHall] = useState<View>('play');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [player, setPlayer] = useState<PlayerCardData | null>(null);
+  const [playerBack, setPlayerBack] = useState<View>('hall');
+  const [guideSeen, setGuideSeen] = useState(false);
+  const [soundOn, setSoundState] = useState(isSoundOn());
+
+  const load = async () => {
+    try {
+      const s = await api.state();
+      setState(s);
+      setDraft(startingDraft(s));
+      setView(s.report ? 'report' : s.entry ? 'released' : 'play');
+      setStep(s.profile.evoPoints > 0 ? 'evolve' : 'design');
+      setError(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not load the game');
+    }
+  };
+
+  /** Reloads game data without touching the draft or the current screen. */
+  const refresh = async () => {
+    setState(await api.state());
+  };
+
+  useEffect(() => {
+    void load();
+  }, []);
+
+  if (error && !state) {
+    return (
+      <main className="app">
+        <h1 className="logo">Primordial</h1>
+        <p className="error" role="alert">
+          {error}
+        </p>
+        <p className="hint">The ecosystem is not answering. Check your connection and try again.</p>
+        <button type="button" className="btn btn-primary wide" onClick={() => void load()}>
+          Try again
+        </button>
+      </main>
+    );
+  }
+  if (!state || !draft) {
+    return (
+      <main className="app">
+        <p className="hint">Waking the ecosystem…</p>
+      </main>
+    );
+  }
+
+  const { profile } = state;
+  const dnaValid = TRAITS.reduce((sum, t) => sum + draft.dna[t], 0) === TOTAL_DNA;
+
+  const run = async (fn: () => Promise<void>) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await fn();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Something went wrong');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const runTrial = () =>
+    run(async () => {
+      sfx('click');
+      setTrial(null);
+      setStep('test');
+      const result = await api.trial(draft);
+      setTrial(result.report);
+    });
+
+  const goStep = (id: StepId) => {
+    if (id === 'test') {
+      void runTrial();
+      return;
+    }
+    sfx('click');
+    setStep(id);
+  };
+
+  const release = () =>
+    run(async () => {
+      await api.release(draft);
+      sfx('release');
+      await load();
+      setView('released');
+    });
+
+  const toggleHall = () =>
+    run(async () => {
+      sfx('click');
+      if (view === 'hall') {
+        setView(viewBeforeHall);
+        return;
+      }
+      setHall(await api.hall());
+      setViewBeforeHall(view === 'watch' ? viewBeforeHall : view);
+      setView('hall');
+    });
+
+  /** Watches the last night as a spectator. Works for everyone, changes nothing. */
+  const toggleWatch = () =>
+    run(async () => {
+      sfx('click');
+      if (view === 'watch') {
+        setView(viewBeforeHall);
+        return;
+      }
+      setWatch(await api.spectate());
+      setViewBeforeHall(view === 'hall' ? viewBeforeHall : view);
+      setView('watch');
+    });
+
+  /** The 5-night run: a sandbox that plays five nights back to back. */
+  const toggleRun = () => {
+    sfx('click');
+    if (view === 'run') {
+      void load();
+      return;
+    }
+    setViewBeforeHall(view === 'hall' || view === 'watch' || view === 'player' ? viewBeforeHall : view);
+    setView('run');
+  };
+
+  const toggleSound = () => {
+    const next = !soundOn;
+    setSoundOn(next);
+    setSoundState(next);
+    sfx('click');
+  };
+
+  const smartStart = () =>
+    run(async () => {
+      setDraft(await api.smartStart());
+      await refresh(); // it works once a day: the button needs the new state
+    });
+
+  const randomDraft = () => {
+    const seed = Date.now() % 1_000_000;
+    const build = randomBuild(seed);
+    setDraft({ name: randomName(seed + 1), dna: build.dna, diet: build.diet });
+  };
+
+  const openPlayer = (user: string) =>
+    run(async () => {
+      sfx('click');
+      setPlayer(await api.player(user));
+      setPlayerBack(view === 'player' ? playerBack : view);
+      setView('player');
+    });
+
+  const ascend = () =>
+    run(async () => {
+      await api.ascend();
+      sfx('click');
+      await refresh();
+    });
+
+  const evolve = (trait: EvoTrait) =>
+    run(async () => {
+      await api.evolve(trait);
+      sfx('click');
+      await refresh();
+    });
+
+  const applySuggestion = (report: Report) => {
+    const s = report.fate.suggestion;
+    if (!s) return;
+    setDraft({ name: report.species.name, diet: report.species.diet, dna: shiftDna(report.species.dna, s.from, s.to, s.points) });
+    setStep('design');
+    setView('play');
+  };
+
+  const share = async () => {
+    try {
+      await api.share();
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: e instanceof Error ? e.message : 'Could not post' };
+    }
+  };
+
+  const chipsFor = (report: Report): string[] => {
+    const chips: string[] = [];
+    if (report.fate.kind === 'extinct') {
+      chips.push('Lineage ended');
+      if (profile.lastLegacy > 0) chips.push(`Legacy: ${profile.lastLegacy} evolution point${profile.lastLegacy === 1 ? '' : 's'} carried over`);
+    } else if (profile.evoPoints > 0) chips.push(`${profile.evoPoints} evolution point${profile.evoPoints === 1 ? '' : 's'} to spend`);
+    if (profile.lastMutation?.day === report.dayKey) chips.push(`Mutation: +1 ${profile.lastMutation.trait}`);
+    if (profile.lastRevenge?.day === report.dayKey) {
+      chips.push(profile.lastRevenge.how === 'outlive' ? `Revenge: you outlived ${displayUser(profile.lastRevenge.user)}! +1 evolution point` : `Revenge on ${displayUser(profile.lastRevenge.user)}! +1 evolution point`);
+    }
+    if (profile.lastGoalBonus === report.dayKey) chips.push('Community goal reached last week: +1 evolution point');
+    if (profile.seasonTitles > 0) chips.push(`Season champion x${profile.seasonTitles}`);
+    return chips;
+  };
+  const streak = profile.lineageDays > 0 ? `Dynasty: ${profile.lineageDays} night${profile.lineageDays === 1 ? '' : 's'}` : null;
+
+  const steps = [
+    ...(profile.evoPoints > 0 || step === 'evolve' ? [{ id: 'evolve' as const, label: 'Evolve', badge: profile.evoPoints }] : []),
+    { id: 'design' as const, label: 'Design' },
+    { id: 'test' as const, label: 'Test', disabled: !dnaValid },
+    { id: 'release' as const, label: 'Release', disabled: !dnaValid },
+  ];
+
+  return (
+    <main className="app">
+      <header className="top">
+        <h1 className="logo">Primordial</h1>
+        <p className="tagline">Design a creature. Reddit's ecosystem decides if it lives.</p>
+        <p className="streak">
+          {profile.lineageDays > 0 ? `🧬 Dynasty: ${profile.lineageDays} night${profile.lineageDays === 1 ? '' : 's'}` : 'Day 1 of your dynasty'}
+          {profile.extinctions > 0 ? ` · 🦴 ${profile.extinctions} fossil${profile.extinctions === 1 ? '' : 's'}` : ''}
+          {profile.bestLineage > 1 ? ` · best ${profile.bestLineage}` : ''}
+          {profile.shieldNights > 0 ? ` · 🛡 shield: ${profile.shieldNights} night${profile.shieldNights === 1 ? '' : 's'}` : ''}
+        </p>
+        <p className="hint">
+          {state.region.name} · {state.region.players} player{state.region.players === 1 ? '' : 's'}
+        </p>
+      </header>
+
+      <div className="nav-row">
+        <button type="button" className="btn btn-ghost" onClick={() => void toggleHall()} disabled={busy}>
+          {view === 'hall' ? 'Back to the game' : 'Hall of Fame'}
+        </button>
+        <button type="button" className="btn btn-ghost" onClick={() => void toggleWatch()} disabled={busy}>
+          {view === 'watch' ? 'Back to the game' : 'Watch last night'}
+        </button>
+        <button type="button" className={view === 'run' ? 'btn btn-ghost' : 'btn btn-ghost btn-run'} onClick={toggleRun} disabled={busy}>
+          {view === 'run' ? 'Back to the game' : 'Play 5 nights now'}
+        </button>
+        <button type="button" className="btn btn-ghost" onClick={toggleSound} aria-pressed={soundOn}>
+          Sound: {soundOn ? 'on' : 'off'}
+        </button>
+      </div>
+
+      {import.meta.env.DEV && <DevBar today={state.today} onChange={() => void load()} />}
+
+      {view === 'report' && state.report && profile.nights === 1 && !guideSeen && <FirstNightGuide onClose={() => setGuideSeen(true)} />}
+
+      {view === 'report' && state.report && state.report.fate.kind === 'extinct' && <ExtinctionPanel profile={profile} fossilName={state.report.species.name} />}
+
+      {view === 'report' && state.report && (
+        <ReportView
+          report={state.report}
+          practice={false}
+          chips={chipsFor(state.report)}
+          streak={streak}
+          snoovatarUrl={state.snoovatarUrl}
+          onShare={share}
+          onApplySuggestion={() => applySuggestion(state.report as Report)}
+          onPrimary={() => {
+            sfx('click');
+            setView(state.entry ? 'released' : 'play');
+          }}
+          primaryLabel="Design tonight's species"
+        />
+      )}
+
+      {view === 'play' && (
+        <>
+          <Stepper steps={steps} current={step} onSelect={goStep} />
+          <Hints step={step} enabled={step === 'evolve' || !profile.hasPlayed} onWatch={() => void toggleWatch()} />
+
+          {step === 'evolve' && (
+            <>
+              <EvolutionPanel profile={profile} busy={busy} onEvolve={evolve} onAscend={ascend} />
+              <button type="button" className="btn btn-primary wide" onClick={() => goStep('design')}>
+                Continue to design
+              </button>
+            </>
+          )}
+
+          {step === 'design' && state.nemesis && <NemesisPanel nemesis={state.nemesis} onOpenPlayer={(u) => void openPlayer(u)} />}
+
+          {step === 'design' && (
+            <Creator
+              evo={profile.evo}
+              crowns={profile.ascensions}
+              sceneId={state.forecast.envId}
+              lastNight={`Last night: ${state.lastNight.name} (night ${state.lastNight.night} of ${state.lastNight.total}).`}
+              omen={state.omen ? `Omen: ${state.omen.name} may strike tomorrow night (${state.omen.chance}% sure). Prepare.` : null}
+              onQuickStart={() => void smartStart()}
+              smartUsed={profile.smartDay === state.today}
+              onRandom={randomDraft}
+              draft={draft}
+              onChange={setDraft}
+              forecast={state.forecast.text}
+              busy={busy}
+              error={error}
+              onNext={() => void runTrial()}
+            />
+          )}
+
+          {step === 'test' &&
+            (trial ? (
+              <ReportView
+                report={trial}
+                practice
+                onApplySuggestion={() => applySuggestion(trial)}
+                onPrimary={() => goStep('release')}
+                primaryLabel="Next: release"
+                onBack={() => goStep('design')}
+                backLabel="Back to design"
+              />
+            ) : (
+              <section className="panel">
+                <p className="hint" role="status">
+                  Running a practice night…
+                </p>
+                {error && (
+                  <p className="error" role="alert">
+                    {error}
+                  </p>
+                )}
+              </section>
+            ))}
+
+          {step === 'release' && (
+            <section className="panel" aria-label="Release">
+              <p className="eyebrow">Ready to release</p>
+              <Stage envId={state.forecast.envId}>
+                <CreatureSprite dna={spriteDna({ dna: draft.dna, evo: profile.evo })} evo={profile.evo} crowns={profile.ascensions} diet={draft.diet} name={draft.name} width={192} />
+              </Stage>
+              <h2 className="headline">{draft.name}</h2>
+              <p className="forecast">Tonight: {state.forecast.text}</p>
+              <p className="story">At midnight US East (about 06:00 in Poland) every species in the ecosystem fights to survive. You can still tweak your species until then.</p>
+              {error && (
+                <p className="error" role="alert">
+                  {error}
+                </p>
+              )}
+              <div className="actions">
+                <button type="button" className="btn btn-ghost" onClick={() => goStep('design')}>
+                  Back to design
+                </button>
+                <button type="button" className="btn btn-primary" onClick={() => void release()} disabled={busy || !dnaValid}>
+                  Release into the wild
+                </button>
+              </div>
+            </section>
+          )}
+        </>
+      )}
+
+      {view === 'run' && <FiveNights onExit={() => void load()} />}
+
+      {view === 'hall' && hall && <Hall hall={hall} onOpenPlayer={(u) => void openPlayer(u)} />}
+
+      {view === 'player' && player && <PlayerCard card={player} onBack={() => setView(playerBack)} onOpenPlayer={(u) => void openPlayer(u)} />}
+
+      {view === 'watch' && watch && (
+        <ReportView
+          report={watch.report}
+          practice={false}
+          spectator
+          eyebrow={
+            watch.sample
+              ? "Sample night: no real night has been played yet. Here is how one looks."
+              : `Last night's star: ${watch.star.name} (${watch.star.wild ? 'wild' : `u/${watch.star.owner}`})`
+          }
+          onApplySuggestion={() => undefined}
+          onPrimary={() => {
+            sfx('click');
+            setView(viewBeforeHall);
+          }}
+          primaryLabel="Back to the game"
+        />
+      )}
+
+      {view === 'released' && (
+        <>
+          <section className="panel">
+            <p className="eyebrow">Released</p>
+            <h2 className="headline">{state.entry?.name ?? draft.name} is out there</h2>
+            <p className="story">The night runs at {new Date(state.nextNightAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} your time. Come back after that to read what happened to your lineage.</p>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                sfx('click');
+                setStep('design');
+                setView('play');
+              }}
+            >
+              Tweak it before midnight
+            </button>
+          </section>
+          {profile.hasPlayed && <EvolutionPanel profile={profile} busy={busy} onEvolve={evolve} onAscend={ascend} />}
+          <SeasonPanel season={state.season} me={profile.user} onOpenPlayer={(u) => void openPlayer(u)} />
+          <Ecosystem info={state.ecosystem} region={state.region.name} />
+        </>
+      )}
+    </main>
+  );
+}

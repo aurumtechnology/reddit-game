@@ -146,6 +146,22 @@ export function localApi(): Plugin {
             const out = await handlers.smartStart!(user, body);
             return send(out.status, out.json);
           }
+          if (req.method === 'GET' && route === '/run') {
+            const out = await handlers.run!(user);
+            return send(out.status, out.json);
+          }
+          if (req.method === 'POST' && route === '/run/night') {
+            const out = await handlers.runNight!(user, body);
+            return send(out.status, out.json);
+          }
+          if (req.method === 'POST' && route === '/run/evolve') {
+            const out = await handlers.runEvolve!(user, body);
+            return send(out.status, out.json);
+          }
+          if (req.method === 'POST' && route === '/run/reset') {
+            const out = await handlers.runReset!(user);
+            return send(out.status, out.json);
+          }
           if (req.method === 'POST' && route === '/dev/advance') {
             cachedOffset += 1;
             await store.set('__dev:offsetDays', String(cachedOffset));
@@ -154,6 +170,10 @@ export function localApi(): Plugin {
           if (req.method === 'POST' && route === '/dev/seed') {
             for (const p of SEED_PLAYERS) await game.release(p.user, { name: p.name, dna: p.dna, diet: p.diet });
             return send(200, { seeded: SEED_PLAYERS.length });
+          }
+          if (req.method === 'POST' && route === '/dev/demo') {
+            const out = await handlers.seedDemo!(user);
+            return send(out.status, out.json);
           }
           if (req.method === 'POST' && route === '/dev/reset') {
             store.reset();

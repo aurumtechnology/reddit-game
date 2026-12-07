@@ -10,9 +10,10 @@ Primordial is a daily pixel-art evolution game that lives in a Reddit post. Ever
 
 ## How to judge it in two minutes
 1. **Press "Watch last night"** at the top. You see a full night report without waiting: the reveal, the result card, the chart race, the story and the Daily Gazette. (If no real night has been played yet, you get a clearly labelled sample night.)
-2. **Press "Smart start", then "Next: practice night".** A practice night runs under tonight's forecast (which can be wrong) so you can iterate.
-3. **Open "Hall of Fame"** for the Daily Gazette, leaderboards and the museum of fossils.
-4. Everything fits a phone screen, and sound is optional (8-bit, off by default).
+2. **Press "Play 5 nights now"** to feel the whole loop in one sitting: design a species, play five nights back to back against 8 sample species, earn evolution points and spend them between nights, and see your dynasty (or your fossils) at the end. It is a sandbox: the real daily game is not touched.
+3. **Press "Smart start", then "Next: practice night".** A practice night runs under tonight's forecast (which can be wrong) so you can iterate.
+4. **Open "Hall of Fame"** for the Daily Gazette, leaderboards and the museum of fossils.
+5. Everything fits a phone screen, and sound is optional (8-bit, off by default).
 
 ## Delightful UX
 - Three clear steps: **Design, Test, Release** (plus an optional **Evolve** step when you have points). One panel at a time, no walls of text, three short tips on first play.
@@ -48,5 +49,5 @@ Devvit Web, React, TypeScript and Redis. All game rules live in plain TypeScript
 
 ## Links (add before submitting)
 - App listing: developers.reddit.com/apps/<your-app-name>
-- Demo post: the public test subreddit and post link
+- Demo post: r/PrimordialCreatureLab (add the post link)
 - Video (optional, under one minute) and public repository (optional)

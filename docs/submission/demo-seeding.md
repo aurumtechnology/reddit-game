@@ -16,7 +16,7 @@ Cel: gdy sędzia otworzy demo post, ma zobaczyć żywy ekosystem, prawdziwych ry
 | 8.12 | Rezerwa i zgłoszenie. Druga noc rozstrzyga się po godz. 05:00 UTC (06:00 w Polsce) (8.12 o 6:00 czasu polskiego), jeśli będzie potrzebna. |
 
 ## Instrukcja dla znajomych (do wklejenia)
-> Wejdź do posta z grą Primordial w subreddicie <nazwa>. Naciśnij „Smart start” albo ustaw 10 punktów DNA, nazwij gatunek i naciśnij „Next: practice night”, a potem „Release into the wild”. Rano wróć i przeczytaj, co się stało. Jeśli przeżyjesz, wydaj punkt ewolucji i wypuść gatunek ponownie. Nie musisz nic więcej.
+> Wejdź do posta z grą Primordial w subreddicie r/PrimordialCreatureLab. Naciśnij „Smart start” albo ustaw 10 punktów DNA, nazwij gatunek i naciśnij „Next: practice night”, a potem „Release into the wild”. Rano wróć i przeczytaj, co się stało. Jeśli przeżyjesz, wydaj punkt ewolucji i wypuść gatunek ponownie. Nie musisz nic więcej.
 
 ## Czego pilnować
 - Subreddit publiczny i poniżej 200 członków. Nie wymagajcie od znajomych nic poza zabawą.

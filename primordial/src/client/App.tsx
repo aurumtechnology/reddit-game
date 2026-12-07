@@ -11,6 +11,7 @@ import { DevBar } from './DevBar';
 import { Ecosystem, ExtinctionPanel, FirstNightGuide } from './Ecosystem';
 import { displayUser } from './who';
 import { EvolutionPanel } from './EvolutionPanel';
+import { FiveNights } from './FiveNights';
 import { Hall } from './Hall';
 import { PlayerCard } from './PlayerCard';
 import { SeasonPanel } from './SeasonPanel';
@@ -21,7 +22,7 @@ import { isSoundOn, setSoundOn, sfx } from './sound';
 import { Stage } from './Stage';
 import { Stepper, type StepId } from './Stepper';
 
-type View = 'loading' | 'report' | 'play' | 'released' | 'hall' | 'watch' | 'player';
+type View = 'loading' | 'report' | 'play' | 'released' | 'hall' | 'watch' | 'player' | 'run';
 
 function startingDraft(state: GameState): SpeciesDraft {
   const prev = state.entry ?? state.profile.lastSpecies;
@@ -157,6 +158,17 @@ export function App() {
       setView('watch');
     });
 
+  /** The 5-night run: a sandbox that plays five nights back to back. */
+  const toggleRun = () => {
+    sfx('click');
+    if (view === 'run') {
+      void load();
+      return;
+    }
+    setViewBeforeHall(view === 'hall' || view === 'watch' || view === 'player' ? viewBeforeHall : view);
+    setView('run');
+  };
+
   const toggleSound = () => {
     const next = !soundOn;
     setSoundOn(next);
@@ -260,6 +272,9 @@ export function App() {
         </button>
         <button type="button" className="btn btn-ghost" onClick={() => void toggleWatch()} disabled={busy}>
           {view === 'watch' ? 'Back to the game' : 'Watch last night'}
+        </button>
+        <button type="button" className={view === 'run' ? 'btn btn-ghost' : 'btn btn-ghost btn-run'} onClick={toggleRun} disabled={busy}>
+          {view === 'run' ? 'Back to the game' : 'Play 5 nights now'}
         </button>
         <button type="button" className="btn btn-ghost" onClick={toggleSound} aria-pressed={soundOn}>
           Sound: {soundOn ? 'on' : 'off'}
@@ -374,6 +389,8 @@ export function App() {
           )}
         </>
       )}
+
+      {view === 'run' && <FiveNights onExit={() => void load()} />}
 
       {view === 'hall' && hall && <Hall hall={hall} onOpenPlayer={(u) => void openPlayer(u)} />}
 

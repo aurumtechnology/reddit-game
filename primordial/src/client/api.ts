@@ -1,6 +1,7 @@
 import type { EvoTrait } from '../shared/evolution';
 import type { GameState, Hall, PlayerCard as PlayerCardData, Profile, Report, Spectate, TrialResult } from '../shared/game';
 import type { Diet, Dna } from '../shared/types';
+import type { RunView } from '../shared/run';
 
 export interface SpeciesDraft {
   name: string;
@@ -44,9 +45,16 @@ export const api = {
   share: () => call<{ ok: boolean }>('/api/share', {}),
   summary: () => call<Summary>('/api/summary'),
   spectate: () => call<Spectate>('/api/spectate'),
+  run: {
+    state: () => call<RunView>('/api/run'),
+    night: (draft: SpeciesDraft) => call<{ run: RunView; report: Report }>('/api/run/night', draft),
+    evolve: (trait: EvoTrait) => call<RunView>('/api/run/evolve', { trait }),
+    reset: () => call<RunView>('/api/run/reset', {}),
+  },
   dev: {
     advance: () => call<{ today: string }>('/api/dev/advance', {}),
     seed: () => call<{ seeded: number }>('/api/dev/seed', {}),
+    demo: () => call<{ nights: number }>('/api/dev/demo', {}),
     reset: () => call<{ ok: boolean }>('/api/dev/reset', {}),
   },
 };

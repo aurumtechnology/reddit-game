@@ -33,7 +33,7 @@ export function checkName(raw: unknown): NameCheck {
   if (typeof raw !== 'string') return { ok: false, reason: 'Give your species a name' };
   const name = raw.replace(/\s+/g, ' ').trim();
   if (name.length < 3 || name.length > 24) return { ok: false, reason: 'Names need 3 to 24 characters' };
-  if (!/^[A-Za-z0-9 '\-]+$/.test(name)) return { ok: false, reason: 'Use letters, numbers, spaces, apostrophes and hyphens only' };
+  if (!/^[A-Za-z0-9 '-]+$/.test(name)) return { ok: false, reason: 'Use letters, numbers, spaces, apostrophes and hyphens only' };
   const flat = normalizeForFilter(name);
   if (BLOCKED.some((w) => flat.includes(w))) return { ok: false, reason: 'Nature has standards. Pick another name' };
   return { ok: true, name };

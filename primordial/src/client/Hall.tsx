@@ -65,6 +65,9 @@ function FossilList({ title, fossils }: { title: string; fossils: Fossil[] }) {
 export function Hall({ hall, onOpenPlayer }: { hall: HallData; onOpenPlayer: (user: string) => void }) {
   return (
     <>
+      {hall.demo && (
+        <p className="hint demo-note">The first nights here were played by sample players (names start with demo-), so you can see a living ecosystem. Everyone else is real.</p>
+      )}
       <SeasonPanel season={hall.season} onOpenPlayer={onOpenPlayer} />
       {hall.gazette && <GazettePanel gazette={hall.gazette} />}
       <Board title="Longest dynasty" unit="nights" rows={hall.dynasties} onOpen={onOpenPlayer} />

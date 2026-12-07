@@ -5,7 +5,7 @@ Ważne daty: zgłoszenia do **wtorku 8.12.2026, 18:00 czasu Pacific, czyli 9.12 
 ## 1. Rzeczy, które robicie wy (ja nie mam kont ani dostępu)
 - [ ] Konta na developers.reddit.com (obie osoby) i na Devpost; „Join Hackathon” na redditgameofday2026.devpost.com.
 - [ ] Wybrać **przedstawiciela zespołu**: on zgłasza projekt, odbiera pieniądze i dzieli je w zespole. Wspólnie ustalić podział.
-- [ ] Publiczny **subreddit testowy** (poniżej 200 członków; konkurs wymaga takiego subreddita).
+- [x] Publiczny **subreddit testowy** r/PrimordialCreatureLab (poniżej 200 członków; konkurs wymaga takiego subreddita).
 - [ ] Szkielet Devvit (`npm create devvit@latest`, szablon React) i przeniesienie kodu z `primordial/` (zob. `primordial/DEVVIT-TODO.md`).
 - [ ] Podłączyć trasy (state, trial, release, evolve, hall, share, summary, spectate) i sprawdzić szkic w `primordial/devvit-draft/` z dokumentacją Devvit (jest niezweryfikowany).
 - [ ] **Devvit Rules:** przeczytać reguły i sprawdzić, że gra je spełnia (nie czytałem ich, bo dokumentacja jest dla mnie niedostępna).

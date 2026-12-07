@@ -200,3 +200,24 @@ describe('season rewards', () => {
     expect(info.lastWinner?.user).toBe('kasia');
   });
 });
+
+describe('demo history for the judges', () => {
+  it('plays five nights with sample players once, and a new player sees a lived-in ecosystem', async () => {
+    const store = new MemoryStore();
+    const game = new GameService(store, () => new Date('2026-12-07T12:00:00Z'));
+    const out = await game.seedDemo();
+    expect(out.ok).toBe(true);
+    expect((await game.seedDemo()).ok).toBe(false); // only once
+
+    const state = await game.state('judge');
+    expect(state.ecosystem.players).toBe(8); // the sample players entered tonight too
+    const hall = await game.hall('judge');
+    expect(hall.demo).toBe(true);
+    expect(hall.dynasties.length).toBeGreaterThan(0);
+    expect(hall.gazette).toBeTruthy();
+    const moss = await game.playerCard('demo-moss');
+    expect(moss.ok && moss.value.nights).toBe(5);
+    const spec = await game.spectate('judge');
+    expect(spec.sample).toBe(false); // a real (resolved) night, not the made-up sample
+  });
+});

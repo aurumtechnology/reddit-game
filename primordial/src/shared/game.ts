@@ -1,4 +1,5 @@
 import { botsFor, isBotOwner } from './bots';
+import { DEMO_NIGHTS, DEMO_PLAYERS, isDemoUser } from './demo';
 import { dayEndsAt, gameDayKey } from './clock';
 import { isDiet, randomBuild, validateDna } from './dna';
 import { environmentForDate, forecastEnvironment, forecastForDate, nightInfoForDate, omenForDate, utcDateKey } from './environment';
@@ -9,7 +10,7 @@ import { buildChronicle } from './chronicle';
 import { PILOT_DAY, pilotNight } from './pilot';
 import { addRivals, pickNemesis, revenge, tonightRivals } from './rivals';
 import type { RivalRow, Rivals, Revenge } from './rivals';
-import { goalTarget, nightPoints, SEASON_DAYS, seasonIndex, seasonRange } from './season';
+import { goalTarget, nightPoints, seasonIndex, seasonRange } from './season';
 import type { SeasonInfo, SeasonRow } from './season';
 import { buildGazette } from './gazette';
 import type { Gazette } from './gazette';
@@ -22,6 +23,8 @@ import type { RedditActions } from './redditActions';
 import { simulate } from './sim';
 import type { Diet, Dna, Environment, Evo, SimResult, Species, SpeciesResult } from './types';
 import { WILD_SPECIES } from './wild';
+import { generationName, newRun, RUN_NIGHTS, runRivals } from './run';
+import type { RunState, RunView } from './run';
 
 /** Minimal async storage. Backed by Devvit Redis in production, memory in tests. */
 export interface Store {
@@ -176,6 +179,8 @@ export interface Hall {
   peaks: HallEntry[]; // biggest population in one night
   hunters: HallEntry[]; // most individuals eaten
   crowned: HallEntry[]; // most crowns (ascensions)
+  /** True when the first nights were played by sample players for the demo. */
+  demo: boolean;
   season: SeasonInfo;
   feuds: Feud[]; // pairs of players who ate the most of each other
   longestFossils: Fossil[];
@@ -575,8 +580,8 @@ export class GameService {
         lastSpecies: profile.lastSpecies,
       };
       await this.store.hSet('hall:players', user, JSON.stringify(stats));
-      // Flair is a nicety: never let it break the report.
-      try {
+      // Flair is a nicety: never let it break the report. Sample (demo) players have no Reddit account to flair.
+      if (!isDemoUser(user)) try {
         await this.actions.setFlair(user, result.survived ? `${profile.seasonTitles > 0 ? '\u{1F3C6} ' : ''}${profile.ascensions > 0 ? '\u{1F451}'.repeat(Math.min(profile.ascensions, 3)) + ' ' : ''}\u{1F9EC} Dynasty ${profile.lineageDays}` : `\u{1F9B4} ${profile.extinctions} fossil${profile.extinctions === 1 ? '' : 's'}`);
       } catch {
         // ignore
@@ -657,6 +662,137 @@ export class GameService {
     profile.smartDay = today;
     await this.saveProfile(profile);
     return { ok: true, value: pick };
+  }
+
+  // ---- The 5-night run: a sandbox that plays five nights back to back. It never touches the real profile. ----
+
+  private async loadRun(user: string): Promise<RunState | null> {
+    const raw = await this.store.get(`run:${user}`);
+    return raw ? (JSON.parse(raw) as RunState) : null;
+  }
+
+  private runView(run: RunState): RunView {
+    const done = run.played >= RUN_NIGHTS;
+    return { ...run, done, forecast: done ? null : forecastForDate(addDays(run.startDay, run.played)) };
+  }
+
+  /** The player's 5-night run, started fresh when there is none. */
+  async runState(user: string): Promise<RunView> {
+    let run = await this.loadRun(user);
+    if (!run) {
+      run = newRun(this.today());
+      await this.store.set(`run:${user}`, JSON.stringify(run));
+    }
+    return this.runView(run);
+  }
+
+  /** Throws the current run away and starts a new one. */
+  async runReset(user: string): Promise<RunView> {
+    const run = newRun(this.today());
+    await this.store.set(`run:${user}`, JSON.stringify(run));
+    return this.runView(run);
+  }
+
+  /** Plays the next night of the run right now, with the given design and the run's evolution levels. */
+  async runNight(user: string, input: SpeciesInput): Promise<Result<{ run: RunView; report: Report }>> {
+    const run = (await this.loadRun(user)) ?? newRun(this.today());
+    if (run.played >= RUN_NIGHTS) return { ok: false, error: 'This run is over. Start a new one' };
+    const index = run.played;
+    // The first night is shielded, like a real beginner's.
+    const built = this.build(user, input, { evo: run.evo, shieldNights: index === 0 ? 1 : 0, ascensions: 0 } as Profile);
+    if (!built.ok) return built;
+    const me: Species = { ...built.value, id: `run-me-${user}`, name: generationName(built.value.name, run.extinctions) };
+    const dayKey = addDays(run.startDay, index);
+    const rivals = runRivals(index).filter((s) => s.owner !== user);
+    const all = [...WILD_SPECIES, ...botsFor(dayKey, 0, rivals.length + 1), ...rivals, me];
+    const sim = simulate(all, environmentForDate(dayKey));
+    const result = sim.results[me.id] as SpeciesResult;
+    const ate = Math.round(Object.values(sim.results).reduce((sum, r) => sum + (r.eatenBy[me.id] ?? 0), 0));
+    let mutation: string | null = null;
+    if (result.survived) {
+      if (run.evoEarned < MAX_EVO_POINTS) {
+        run.evoEarned += 1;
+        run.evoPoints += 1;
+      }
+      const m = rollMutation(user, `run:${run.startDay}:${index}`, run.evo);
+      if (m) {
+        run.evo[m.trait] += 1;
+        mutation = m.text;
+      }
+    } else {
+      run.extinctions += 1;
+      const legacy = Math.min(LEGACY_MAX, Math.floor(run.evoEarned / 2));
+      run.evo = emptyEvo();
+      run.evoPoints = legacy;
+      run.evoEarned = legacy;
+    }
+    run.played += 1;
+    run.last = { name: built.value.name, dna: built.value.dna, diet: built.value.diet };
+    run.history.push({ night: index + 1, env: sim.env.name, name: me.name, survived: result.survived, end: Math.round(result.end), peak: Math.round(result.peak), ate, mutation });
+    await this.store.set(`run:${user}`, JSON.stringify(run));
+    return { ok: true, value: { run: this.runView(run), report: this.makeReport(dayKey, sim, all, me.id) } };
+  }
+
+  /** Spends one of the run's evolution points. */
+  async runEvolve(user: string, trait: unknown): Promise<Result<RunView>> {
+    if (!isEvoTrait(trait)) return { ok: false, error: 'Unknown trait' };
+    const run = await this.loadRun(user);
+    if (!run || run.evoPoints < 1) return { ok: false, error: 'No evolution points left. Survive a night to earn one' };
+    if (run.evo[trait] >= MAX_EVO_PER_TRAIT) return { ok: false, error: 'That trait is fully evolved' };
+    run.evo[trait] += 1;
+    run.evoPoints -= 1;
+    await this.store.set(`run:${user}`, JSON.stringify(run));
+    return { ok: true, value: this.runView(run) };
+  }
+
+  /**
+   * Fills the first region with DEMO_NIGHTS nights of history played by sample players, ending last night, and
+   * enters them again tonight. Each night is resolved and reported like a real one, so lineages, evolution, rivals,
+   * fossils, the season and the Hall of Fame all have content. Runs once; the sample players are named "demo-...".
+   */
+  async seedDemo(): Promise<Result<{ nights: number; players: number }>> {
+    if (await this.store.get('demo:seeded')) return { ok: false, error: 'The demo history is already there' };
+    const region = 0;
+    const today = this.today();
+    const counts = await this.regionCounts();
+    let joined = 0;
+    for (const p of DEMO_PLAYERS) {
+      const profile = await this.loadProfile(p.user);
+      if (profile.region === null) {
+        profile.region = region;
+        joined++;
+      }
+      profile.hasPlayed = true;
+      profile.shieldNights = 0; // the demo should show a real night, not beginners being protected
+      await this.saveProfile(profile);
+    }
+    await this.store.hSet('regions', String(region), String((counts[String(region)] ?? 0) + joined));
+
+    const enter = async (dayKey: string) => {
+      for (const p of DEMO_PLAYERS) {
+        const profile = await this.loadProfile(p.user);
+        // Spend points the way this player likes, then enter the night with the saved levels.
+        while (profile.evoPoints > 0 && profile.evo[p.favorite] < MAX_EVO_PER_TRAIT) {
+          profile.evo[p.favorite] += 1;
+          profile.evoPoints -= 1;
+        }
+        const generation = profile.extinctions > 0 ? ` ${['', 'II', 'III', 'IV', 'V', 'VI'][profile.extinctions] ?? profile.extinctions + 1}` : '';
+        const species: Species = { id: speciesIdFor(p.user), name: `${p.name}${generation}`, owner: p.user, dna: p.dna, evo: { ...profile.evo }, diet: p.diet, wild: false, shielded: false, crowns: profile.ascensions };
+        profile.lastSpecies = species;
+        await this.saveProfile(profile);
+        await this.store.hSet(`day:${dayKey}:entries:${region}`, p.user, JSON.stringify(species));
+      }
+    };
+
+    for (let back = DEMO_NIGHTS; back >= 1; back--) {
+      const dayKey = addDays(today, -back);
+      await enter(dayKey);
+      await this.resolve(dayKey, region);
+      for (const p of DEMO_PLAYERS) await this.report(p.user, dayKey);
+    }
+    await enter(today); // they play tonight too, so a new player has rivals at once
+    await this.store.set('demo:seeded', today);
+    return { ok: true, value: { nights: DEMO_NIGHTS, players: DEMO_PLAYERS.length } };
   }
 
   /**
@@ -755,7 +891,7 @@ export class GameService {
       .filter((f) => f.aAteB + f.bAteA > 0)
       .sort((x, y) => y.aAteB + y.bAteA - (x.aAteB + x.bAteA) || x.a.localeCompare(y.a))
       .slice(0, 5);
-    let gazette: Gazette | null = null;
+    let gazette: Gazette;
     const lastDay = await this.store.get(`hall:lastDay:${region}`);
     const lastRaw = lastDay ? await this.store.get(`day:${lastDay}:result:${region}`) : null;
     if (lastDay && lastRaw) {
@@ -772,6 +908,7 @@ export class GameService {
       hunters: top((p) => p.totalEaten),
       crowned: top((p) => p.ascensions ?? 0),
       season: await this.seasonInfo(user),
+      demo: Boolean(await this.store.get('demo:seeded')),
       feuds,
       longestFossils: [...fossils].sort((a, b) => b.lived - a.lived || b.day.localeCompare(a.day)).slice(0, 6),
       recentFossils: [...fossils].sort((a, b) => b.day.localeCompare(a.day) || a.owner.localeCompare(b.owner)).slice(0, 6),
@@ -823,7 +960,7 @@ export class GameService {
     const profile = await this.loadProfile(winner.user);
     profile.seasonTitles += 1;
     await this.saveProfile(profile);
-    try {
+    if (!isDemoUser(winner.user)) try {
       await this.actions.setFlair(winner.user, `\u{1F3C6} Season ${n + 1} champion`);
     } catch {
       // ignore: flair is a nicety
