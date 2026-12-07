@@ -6,12 +6,12 @@ Ważne daty: zgłoszenia do **wtorku 8.12.2026, 18:00 czasu Pacific, czyli 9.12 
 - [ ] Konta na developers.reddit.com (obie osoby) i na Devpost; „Join Hackathon” na redditgameofday2026.devpost.com.
 - [ ] Wybrać **przedstawiciela zespołu**: on zgłasza projekt, odbiera pieniądze i dzieli je w zespole. Wspólnie ustalić podział.
 - [x] Publiczny **subreddit testowy** r/PrimordialCreatureLab (poniżej 200 członków; konkurs wymaga takiego subreddita).
-- [ ] Szkielet Devvit (`npm create devvit@latest`, szablon React) i przeniesienie kodu z `primordial/` (zob. `primordial/DEVVIT-TODO.md`).
-- [ ] Podłączyć trasy (state, trial, release, evolve, hall, share, summary, spectate) i sprawdzić szkic w `primordial/devvit-draft/` z dokumentacją Devvit (jest niezweryfikowany).
+- [x] Szkielet Devvit i przeniesienie kodu: aplikacja jest w `primordial-game/` (kod gry rozwijany w `primordial/` i kopiowany skryptem `sync-from-primordial.ps1`). Typecheck, lint i build przechodzą.
+- [x] Trasy podłączone w `primordial-game/src/server/routes/` (state, trial, release, evolve, ascend, smartstart, hall, player, spectate, share, run, summary + menu, trigger, scheduler). **Nie sprawdzone na Reddicie** (patrz niżej).
 - [ ] **Devvit Rules:** przeczytać reguły i sprawdzić, że gra je spełnia (nie czytałem ich, bo dokumentacja jest dla mnie niedostępna).
 - [ ] Wgrać aplikację (**nie publikować** do App Review) i utworzyć w subreddicie **post z grą** (publiczny).
 - [ ] Przetestować na prawdziwym telefonie i w oknie Devvit (mieści się w widoku, przyciski, dźwięk).
-- [ ] Zamienić w README i opisie to, co nie działa na Reddicie (flair, komentarz, snoovatar, Chronicle), na wersję zgodną z prawdą.
+- [ ] Po teście na Reddicie: w README i opisie zostawić tylko to, co działa (flair, komentarz, snoovatar, Chronicle). W opisie takie linie mają adnotację „(only if it works on Reddit)”; usunąć adnotację albo całą linię.
 
 ## 2. Dane demo (zob. `demo-seeding.md`)
 - [ ] 5–10 znajomych wypuszcza gatunki, najlepiej na dwie noce z rzędu.
@@ -19,8 +19,8 @@ Ważne daty: zgłoszenia do **wtorku 8.12.2026, 18:00 czasu Pacific, czyli 9.12 
 
 ## 3. Materiały do formularza Devpost
 - [ ] Link do aplikacji: developers.reddit.com/apps/<nazwa>
-- [ ] Opis po angielsku: `docs/submission/description.md` (usunąć to, co nie działa na Reddicie).
-- [ ] README.md w katalogu głównym aplikacji (po angielsku, gotowy w `primordial/README.md`).
+- [x] Opis po angielsku: `docs/submission/description.md` (zaktualizowany do obecnej gry: „Play now”, jedna karta z „More”, godzina w czasie gracza). Do zrobienia: linki i adnotacje „(only if it works on Reddit)”.
+- [x] README.md w katalogu głównym aplikacji: `primordial-game/README.md` (po angielsku, zastąpił szablon Devvit).
 - [ ] Link do subreddita i posta z grą (publiczne).
 - [ ] Film poniżej 1 minuty (opcjonalny): `docs/submission/video-script.md`; wgrać publicznie na YouTube, Vimeo, Facebook Video lub Youku.
 - [ ] Publiczne repozytorium (opcjonalne).
@@ -42,6 +42,8 @@ Ważne daty: zgłoszenia do **wtorku 8.12.2026, 18:00 czasu Pacific, czyli 9.12 
 - [ ] Po zgłoszeniu nie zmieniać aplikacji tak, żeby zepsuć demo post do końca oceniania (16.12).
 
 ## 7. Ryzyka
-- Kod Devvit jest szkicem: największe ryzyko to czas na jego sprawdzenie. Gra działa bez flair, komentarzy i Chronicle.
+- Aplikacja Devvit się buduje, ale **nie była uruchomiona na Reddicie**: największe ryzyko to uprawnienia (komentarz jako aplikacja, flair, post Chronicle), działanie `seed-demo` i mieszczenie się w oknie posta. Gra działa bez flair, komentarzy i Chronicle.
+- CI w `primordial-game` uruchamia `test:unit` z 0 testów (testy są w `primordial/tests`, uruchamiane przez `npm test` w tamtym katalogu).
+- Skrypt `launch` (publikacja do App Review) został usunięty z `primordial-game/package.json`: nie publikować aplikacji.
 - Brak graczy w demie: łagodzi to „Watch last night” z nocą pilotażową, ale lepsza jest prawdziwa noc.
-- Dokumentacji Devvit nie dało się dla mnie otworzyć, więc praca we dwoje nad jedną aplikacją jest niesprawdzona.
+- Dokumentacji Devvit ani Devvit Rules nie dało się otworzyć w moim środowisku, więc zgodność z regułami i praca we dwoje nad jedną aplikacją są niesprawdzone.
