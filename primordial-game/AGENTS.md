@@ -3,13 +3,13 @@ You are writing a Devvit web application that will be executed on Reddit.com.
 ## Tech Stack
 
 - **Frontend**: React 19, Tailwind CSS 4, Vite
-- **Backend**: Node.js v22 serverless environment (Devvit), Hono, TRPC
-- **Communication**: tRPC v11 for end-to-end type safety
+- **Backend**: Node.js serverless environment (Devvit), Hono
+- **Communication**: plain JSON routes under `/api` (see `src/server/routes/api.ts`); the game code is developed in `../primordial` and copied here with `sync-from-primordial.ps1`
 
 ## Layout & Architecture
 
 - `/src/server`: **Backend Code**. This runs in a secure, serverless environment.
-  - `trpc.ts`: Defines the API router and procedures.
+  - `routes/api.ts`: The game API (Hono routes that call `handlers.ts`).
   - `index.ts`: Main server entry point (Hono app).
   - Access `redis`, `reddit`, and `context` here via `@devvit/web/server`.
 - `/src/client`: **Frontend Code**. This is executed inside of an iFrame on reddit.com
@@ -34,9 +34,9 @@ You are writing a Devvit web application that will be executed on Reddit.com.
 
 ## Commands
 
-- `npm run type-check`: Check typescript types
+- `npm run test:types`: Check typescript types
 - `npm run lint`: Check the linter
-- `npm run test -- my-file-name`: Run tests isolated to a file
+- Game tests live in `../primordial/tests` (`npm test` there). Do not edit `src/shared` or the synced client files here: change `../primordial` and run `sync-from-primordial.ps1`.
 
 ## Code Style
 

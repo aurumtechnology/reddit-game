@@ -6,6 +6,8 @@ import { WILD_SPECIES } from '../shared/wild';
 import { api, type Summary } from './api';
 import { CreatureSprite } from './CreatureSprite';
 import { Stage } from './Stage';
+import '@fontsource/silkscreen/400.css';
+import '@fontsource/silkscreen/700.css';
 import './styles.css';
 
 function countdown(until: string): string {

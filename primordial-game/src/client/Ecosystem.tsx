@@ -24,11 +24,9 @@ export function FirstNightGuide({ onClose }: { onClose: () => void }) {
     <section className="panel guide" aria-label="Your first night">
       <p className="eyebrow">Your first night: what just happened?</p>
       <ul className="facts">
-        <li>The chart shows every species through the night. Yours is highlighted.</li>
-        <li>The story names who ate whom. Eaten by a player? That player may become your nemesis.</li>
         <li>Surviving earns an evolution point. Spend it before you release again.</li>
         <li>Your beginner shield protects you for three nights. After that, design for the forecast.</li>
-        <li>Every week is a season: survive, hunt and take revenge to climb the table.</li>
+        <li>Open "More" for the story of who ate whom.</li>
       </ul>
       <button type="button" className="btn btn-primary wide" onClick={onClose}>
         Got it
