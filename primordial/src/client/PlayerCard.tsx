@@ -1,4 +1,4 @@
-import { spriteDna } from '../shared/evolution';
+import { effectiveDna, spriteDna } from '../shared/evolution';
 import type { PlayerCard as Card } from '../shared/game';
 import { CreatureSprite } from './CreatureSprite';
 import { displayUser, isBot } from './who';
@@ -20,7 +20,7 @@ export function PlayerCard({ card, onBack, onOpenPlayer }: { card: Card; onBack:
               <strong>{s.name}</strong>
               <br />
               <span className="hint">
-                {s.diet}, size {s.dna.size}, speed {s.dna.speed}, armor {s.dna.armor}, senses {s.dna.senses}
+                {s.diet}, size {effectiveDna(s).size}, speed {effectiveDna(s).speed}, armor {effectiveDna(s).armor}, senses {effectiveDna(s).senses}
               </span>
             </p>
           </div>
