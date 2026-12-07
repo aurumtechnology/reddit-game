@@ -383,7 +383,7 @@ export function App() {
               </Stage>
               <h2 className="headline">{draft.name}</h2>
               <p className="forecast">Tonight: {state.forecast.text}</p>
-              <p className="story">At midnight US East (about 06:00 in Poland) every species in the ecosystem fights to survive. You can still tweak your species until then.</p>
+              <p className="story">At midnight US East ({new Date(state.nextNightAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} your time) every species in the ecosystem fights to survive. You can still tweak your species until then.</p>
               {error && (
                 <p className="error" role="alert">
                   {error}
