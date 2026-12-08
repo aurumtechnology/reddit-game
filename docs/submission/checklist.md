@@ -5,14 +5,14 @@ Ważne daty: zgłoszenia do **wtorku 8.12.2026, 18:00 czasu Pacific, czyli 9.12 
 ## Zrobione
 - [x] Kod gry z nowościami (biomy, zdolności, relikty, ery, zagadka dnia), nowy dolny pasek zakładek, porządki w układzie i usunięte emoji. Testy (81), typy i build przechodzą.
 - [x] Kod wypchnięty na GitHub (`main`); wyjątek: ostatnie commity, jeśli `git status` pokazuje „ahead”.
-- [x] Aplikacja wgrana na Reddita (`primordial-game`), publiczny subreddit testowy r/PrimordialCreatureLab.
+- [x] Aplikacja wgrana na Reddita (`primordial-game`), publiczny subreddit testowy r/PrimordialGameLab.
 - [x] Harmonogram z dziennym postem Chronicle **wyłączony** w `devvit.json` (mniejsze ryzyko wobec reguł).
 - [x] README.md w katalogu głównym aplikacji (`primordial-game/README.md`), opis zgłoszenia (`description.md`), scenariusz wideo z zrzutami wzorcowymi (`video-script.md`, `screens/`), plan danych demo (`demo-seeding.md`).
 - [x] Sprawdzenie zgodności z regulaminem Devpost: brak połączeń zewnętrznych, płatności, reklam; dane tylko w Redisie. (Devvit Rules: patrz niżej.)
 
 ## Do zrobienia (w tej kolejności)
 1. [ ] **Wypchnąć ostatnie commity** (`git push` z `main`), jeśli nie są jeszcze na GitHubie.
-2. [ ] **Zasiać dane demo:** w subreddicie jako moderator uruchomić z menu „Primordial: add 5 demo nights” (działa raz). Potem otworzyć post własnym kontem, nacisnąć Play now i poczekać na noc (lub użyć zakładki Watch).
+2. [x] **Zasiać dane demo:** w subreddicie jako moderator uruchomić z menu „Primordial: add 5 demo nights” (działa raz). Potem otworzyć post własnym kontem, nacisnąć Play now i poczekać na noc (lub użyć zakładki Watch).
 3. [ ] **Zweryfikować zgodność z Devvit Rules.** Nie miałem dostępu do tekstu reguł (strona zablokowana w moim środowisku). Wkleić treść reguł albo przeczytać je samemu; sprawdzone w kodzie: brak połączeń zewnętrznych, brak płatności i reklam, dane tylko w Redisie, działania na Reddicie (flair, komentarz) tylko na przycisk gracza.
 4. [ ] **Wideo (opcjonalne):** nagrać według `video-script.md` (poniżej 60 s), wgrać publicznie na YouTube, Vimeo, Facebook Video lub Youku. Jeśli otwarcie z Veo 3, dopisać w opisie filmu, że jest animowane ze zrzutu.
 5. [ ] **Formularz Devpost** („Join Hackathon”, jeśli jeszcze nie): nazwa, opis (z `description.md`), link do aplikacji `developers.reddit.com/apps/<nazwa>`, link do subreddita i posta z grą (publiczne), link do repozytorium (opcjonalnie), link do wideo. Całość po angielsku.
