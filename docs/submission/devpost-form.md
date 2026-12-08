@@ -29,7 +29,7 @@ Devvit Web, React, TypeScript, Hono, Redis, Vite, Silkscreen font
 Open the demo post. Press "Play now" on the Play tab, then open the "Watch" tab to see a full night. Open "Puzzle" for the daily puzzle and "Hall" for the Gazette and leaderboards. No login beyond Reddit is needed and the game is free.
 
 ## Images (gallery)
-Use the screenshots in `screens/`: `04-morning-result-card.jpg`, `05-night-diorama.jpg`, `02-design-creature.jpg`, `06-daily-puzzle.jpg`, `07-hall-gazette.jpg`.
+Use the screenshots in `screens/`: `01-play-tab-result-card.jpg`, `05-night-diorama.jpg`, `03-design-creature.jpg`, `06-daily-puzzle.jpg`, `07-hall-gazette.jpg`.
 
 ## Checks before pressing Submit
 - [ ] The demo post and the subreddit open in a private window without logging in.

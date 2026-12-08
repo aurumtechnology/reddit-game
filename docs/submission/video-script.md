@@ -11,7 +11,7 @@ The video is optional but helps judges who play only briefly. It must be under o
 - **Palette:** background `#121f1d`, panels `#1b3330` and `#254640`, outlines `#0b1413`, text cream `#f5eed8`, muted green-grey `#9db8ac`, accent yellow `#ffd23f`, leaf green `#7bd88f`, danger coral `#ff7a6b`.
 - **Type:** the pixel font Silkscreen, uppercase, for the logo, headings, buttons and tab bar. Body text is a monospace font.
 - **Shapes:** hard edges, no rounded corners, no blur. Chunky 4 px dark outlines and stepped shadows on every panel and button.
-- **Creatures:** pixel sprites in side view with a dark outline, a big white eye with a dark pupil, a tail, and a small leaf, fin or horn depending on the traits. Skin pattern differs per species (see `02-design-creature.jpg` and `09-watch-last-night.jpg`).
+- **Creatures:** pixel sprites in side view with a dark outline, a big white eye with a dark pupil, a tail, and a small leaf, fin or horn depending on the traits. Skin pattern differs per species (see `03-design-creature.jpg` and `09-watch-last-night.jpg`).
 - **Backdrops:** each event has its own pixel scene: flat bands of sky, ground and water, tiny square snowflakes or sparks. The ice-age scene is grey-blue sky with white pixel snow and blue water strips.
 - **The night diorama:** a wide strip where a crowd of tiny colourful creatures wanders, yellow burst sparks mark hits, and a small marker appears over an extinction (see `05-night-diorama.jpg`).
 - **UI chrome:** top status chips, a yellow active tab at the bottom (Play, Puzzle, Hall, Watch, 5 nights), a black "THRIVING" verdict box on the result card.
@@ -26,14 +26,14 @@ The video is optional but helps judges who play only briefly. It must be under o
 | Time | Shot (all real recording unless marked) | Reference | On-screen text | Voiceover |
 |---|---|---|---|---|
 | 0:00-0:04 | Cold open: the night diorama in full screen, crowd and yellow hit sparks, then a marker over a lost creature | `05-night-diorama.jpg`, `09-watch-last-night.jpg` | "Last night, species died." | "Every night, creatures fight to survive on Reddit." |
-| 0:04-0:09 | Post in the feed, open the game, Play tab with logo and status chips | `01-released.jpg` | "Primordial" | "This is Primordial: a daily evolution game inside a Reddit post." |
-| 0:09-0:16 | Design screen: the creature in its scene, change one DNA point so the sprite changes. Show Play now at the top first | `02-design-creature.jpg`, `03-design-traits-habitat.jpg` | "Play now, or design your own" | "One tap, and your creature is in the wild. Or spend ten DNA points and draw your own." |
-| 0:16-0:22 | Scroll to diet, habitat chips and the forecast line | `03-design-traits-habitat.jpg` | "Pick a habitat. Beat the forecast." | "Pick a habitat. Check the forecast. It might be wrong." |
-| 0:22-0:32 | Morning: result card with THRIVING, rival of the night, the story, the diorama replay | `04-morning-result-card.jpg`, `05-night-diorama.jpg` | "Every morning, the story" | "In the morning, a nature documentary tells what happened. Who ate whom. Who is hunting you." |
-| 0:32-0:39 | Evolution panel: spend a point, unlock an ability, a gold star on the sprite | (record live) | "Survive to evolve" | "Survive, and you evolve. Die, and you become a fossil other players can find." |
+| 0:04-0:09 | Post in the feed, open the game, Play tab with logo and status chips | `01-play-tab-result-card.jpg` | "Primordial" | "This is Primordial: a daily evolution game inside a Reddit post." |
+| 0:09-0:16 | Design screen: the creature in its scene, change one DNA point so the sprite changes. Show Play now at the top first | `03-design-creature.jpg`, `04-design-traits-diet-habitat.jpg` | "Play now, or design your own" | "One tap, and your creature is in the wild. Or spend ten DNA points and draw your own." |
+| 0:16-0:22 | Scroll to diet, habitat chips and the forecast line | `04-design-traits-diet-habitat.jpg` | "Pick a habitat. Beat the forecast." | "Pick a habitat. Check the forecast. It might be wrong." |
+| 0:22-0:32 | Morning: result card with THRIVING, rival of the night, the story, the diorama replay | `01-play-tab-result-card.jpg`, `05-night-diorama.jpg` | "Every morning, the story" | "In the morning, a nature documentary tells what happened. Who ate whom. Who is hunting you." |
+| 0:32-0:39 | Evolution panel: spend a point, unlock an ability, a gold star on the sprite | `02-evolution-panel.jpg` | "Survive to evolve" | "Survive, and you evolve. Die, and you become a fossil other players can find." |
 | 0:39-0:46 | Puzzle tab: today's rule, run the night, leaderboard | `06-daily-puzzle.jpg` | "A new puzzle every day" | "And every day a new puzzle, with one rule for everyone." |
 | 0:46-0:53 | Hall tab: Gazette headline and stats, leaderboards, feuds | `07-hall-gazette.jpg`, `08-hall-hunters-feuds.jpg` | "One ecosystem per subreddit" | "One ecosystem, shared by the whole subreddit. Every week, a new era." |
-| 0:53-0:58 | Back to Play with the tab bar; end card drawn in the game's own style (dark teal, yellow Silkscreen text) | `01-released.jpg` | "Primordial. Will yours make it to morning?" | "Will yours make it to morning?" |
+| 0:53-0:58 | Back to Play with the tab bar; end card drawn in the game's own style (dark teal, yellow Silkscreen text) | `01-play-tab-result-card.jpg` | "Primordial. Will yours make it to morning?" | "Will yours make it to morning?" |
 
 If you submit the version **without** the newest features, drop the 0:16-0:22 and 0:39-0:46 shots and the line about the weekly era.
 
