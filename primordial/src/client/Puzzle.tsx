@@ -67,7 +67,7 @@ export function PuzzleView() {
       <p className="points">{data.rule}</p>
       <p className="hint">Same rivals and same weather for everyone, no levels and no habitat. Your best score today stays on the board. Try as often as you like.</p>
 
-      <input className="name-input" value={draft.name} maxLength={24} aria-label="Species name" onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+      <input className="name-input puzzle-name" value={draft.name} maxLength={24} aria-label="Species name" onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
       <p className="points" aria-live="polite">
         {left === 0 ? 'All 10 DNA points placed' : `${left} DNA point${left === 1 ? '' : 's'} left`}
       </p>

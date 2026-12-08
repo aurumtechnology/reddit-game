@@ -236,3 +236,4 @@ svg { image-rendering: pixelated; }
 .diets.biomes { flex-wrap: wrap; }
 .diets.biomes .diet { flex: 1 1 28%; }
 html, body { overflow-x: hidden; }
+.puzzle-name { margin-top: 12px; width: 100%; }
