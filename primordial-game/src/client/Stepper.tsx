@@ -11,7 +11,7 @@ interface StepItem {
 /** The path through a night: Evolve (only with points) → Design → Test → Release. */
 export function Stepper({ steps, current, onSelect }: { steps: StepItem[]; current: StepId; onSelect: (id: StepId) => void }) {
   return (
-    <nav className="stepper" aria-label="Steps">
+    <nav className="steps" aria-label="Steps">
       <ol>
         {steps.map((s, i) => (
           <li key={s.id}>

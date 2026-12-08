@@ -172,6 +172,16 @@ export function App() {
     setView('run');
   };
 
+  /** Back to the game from any side screen (Hall, Watch, Puzzle, 5 nights). */
+  const goHome = () => {
+    sfx('click');
+    if (view === 'run') {
+      void load();
+      return;
+    }
+    if (view === 'hall' || view === 'watch' || view === 'puzzle' || view === 'player') setView(viewBeforeHall === 'player' || viewBeforeHall === 'hall' ? 'play' : viewBeforeHall);
+  };
+
   const toggleSound = () => {
     const next = !soundOn;
     setSoundOn(next);
@@ -292,41 +302,29 @@ export function App() {
   return (
     <main className="app">
       <header className="top">
+        <button type="button" className="sound-btn" onClick={toggleSound} aria-pressed={soundOn} aria-label={soundOn ? 'Sound on. Tap to mute' : 'Sound off. Tap to turn on'}>
+          {soundOn ? '\u{1F50A}' : '\u{1F507}'}
+        </button>
         <h1 className="logo">Primordial</h1>
         <p className="tagline">Design a creature. Reddit's ecosystem decides if it lives.</p>
-        <p className="streak">
-          {profile.lineageDays > 0 ? `🧬 Dynasty: ${profile.lineageDays} night${profile.lineageDays === 1 ? '' : 's'}` : 'Day 1 of your dynasty'}
-          {profile.extinctions > 0 ? ` · 🦴 ${profile.extinctions} fossil${profile.extinctions === 1 ? '' : 's'}` : ''}
-          {profile.bestLineage > 1 ? ` · best ${profile.bestLineage}` : ''}
-          {profile.shieldNights > 0 ? ` · 🛡 shield: ${profile.shieldNights} night${profile.shieldNights === 1 ? '' : 's'}` : ''}
-        </p>
-        <p className="hint">
-          {state.region.name} · {state.region.players} player{state.region.players === 1 ? '' : 's'}
-        </p>
-        <p className="hint era-line" title={state.era.blurb}>
-          {'\u{1F4C5}'} This week: {state.era.name}. {state.era.blurb}
+        <ul className="status" aria-label="Your dynasty">
+          <li>{profile.lineageDays > 0 ? `\u{1F9EC} ${profile.lineageDays} night${profile.lineageDays === 1 ? '' : 's'}` : '\u{1F9EC} Day 1'}</li>
+          {profile.extinctions > 0 && <li>{`\u{1F9B4} ${profile.extinctions} fossil${profile.extinctions === 1 ? '' : 's'}`}</li>}
+          {profile.bestLineage > 1 && <li>{`\u{1F3C5} best ${profile.bestLineage}`}</li>}
+          {profile.shieldNights > 0 && <li>{`\u{1F6E1} shield ${profile.shieldNights}`}</li>}
+          <li>{`\u{1F4CD} ${state.region.name} · ${state.region.players}`}</li>
+        </ul>
+        <p className="era-line" title={state.era.blurb}>
+          <strong>{state.era.name}</strong> {'·'} {state.era.blurb}
         </p>
       </header>
 
-      <div className="nav-row">
-        <button type="button" className="btn btn-ghost" onClick={() => void toggleHall()} disabled={busy}>
-          {view === 'hall' ? 'Back to the game' : 'Hall of Fame'}
-        </button>
-        <button type="button" className="btn btn-ghost" onClick={() => void toggleWatch()} disabled={busy}>
-          {view === 'watch' ? 'Back to the game' : 'Watch last night'}
-        </button>
-        <button type="button" className={view === 'run' ? 'btn btn-ghost' : 'btn btn-ghost btn-run'} onClick={toggleRun} disabled={busy}>
-          {view === 'run' ? 'Back to the game' : 'Play 5 nights now'}
-        </button>
-        <button type="button" className={view === 'puzzle' ? 'btn btn-ghost' : 'btn btn-ghost btn-run'} onClick={togglePuzzle} disabled={busy}>
-          {view === 'puzzle' ? 'Back to the game' : 'Daily puzzle'}
-        </button>
-        <button type="button" className="btn btn-ghost" onClick={toggleSound} aria-pressed={soundOn}>
-          Sound: {soundOn ? 'on' : 'off'}
-        </button>
-      </div>
-
-      {import.meta.env.DEV && <DevBar today={state.today} onChange={() => void load()} />}
+      {import.meta.env.DEV && (
+        <details className="dev-wrap">
+          <summary>Local dev tools</summary>
+          <DevBar today={state.today} onChange={() => void load()} />
+        </details>
+      )}
 
       {view === 'report' && state.report && state.report.fate.kind === 'extinct' && <ExtinctionPanel profile={profile} fossilName={state.report.species.name} />}
 
@@ -490,6 +488,25 @@ export function App() {
           </details>
         </>
       )}
+
+      <nav className="tabbar" aria-label="Main">
+        <TabButton icon={'\u{1F3E0}'} label="Play" active={['play', 'released', 'report', 'loading'].includes(view)} onClick={goHome} disabled={busy} />
+        <TabButton icon={'\u{1F9E9}'} label="Puzzle" active={view === 'puzzle'} onClick={view === 'puzzle' ? goHome : togglePuzzle} disabled={busy} />
+        <TabButton icon={'\u{1F3C6}'} label="Hall" active={view === 'hall' || view === 'player'} onClick={view === 'hall' ? goHome : () => void toggleHall()} disabled={busy} />
+        <TabButton icon={'\u{1F441}'} label="Watch" active={view === 'watch'} onClick={view === 'watch' ? goHome : () => void toggleWatch()} disabled={busy} />
+        <TabButton icon={'⚡'} label="5 nights" active={view === 'run'} onClick={view === 'run' ? goHome : toggleRun} disabled={busy} />
+      </nav>
     </main>
+  );
+}
+
+function TabButton({ icon, label, active, onClick, disabled }: { icon: string; label: string; active: boolean; onClick: () => void; disabled: boolean }) {
+  return (
+    <button type="button" className={`tab ${active ? 'is-on' : ''}`} aria-current={active ? 'page' : undefined} onClick={onClick} disabled={disabled}>
+      <span className="tab-icon" aria-hidden="true">
+        {icon}
+      </span>
+      <span className="tab-label">{label}</span>
+    </button>
   );
 }

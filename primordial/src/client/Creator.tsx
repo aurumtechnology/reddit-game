@@ -136,6 +136,7 @@ export function Creator({ draft, onChange, forecast, busy, error, onNext, evo, c
         </p>
       )}
 
+      <p className="eyebrow group-label">Diet</p>
       <div className="diets" role="radiogroup" aria-label="Diet">
         {DIETS.map((d) => (
           <button
@@ -152,14 +153,15 @@ export function Creator({ draft, onChange, forecast, busy, error, onNext, evo, c
       </div>
       <p className="hint">{DIET_INFO[draft.diet].hint}</p>
 
-      <div className="diets" role="radiogroup" aria-label="Habitat">
+      <p className="eyebrow group-label">Habitat</p>
+      <div className="diets biomes" role="radiogroup" aria-label="Habitat">
         {BIOME_IDS.map((b) => (
           <button key={b} type="button" role="radio" aria-checked={(draft.biome ?? 'meadow') === b} className={`btn diet ${(draft.biome ?? 'meadow') === b ? 'is-on' : ''}`} onClick={() => onChange({ ...draft, biome: b })}>
             <span aria-hidden="true">{BIOMES[b].icon}</span> {BIOMES[b].name}
           </button>
         ))}
       </div>
-      <p className="hint">Habitat: {BIOMES[draft.biome ?? 'meadow'].blurb}</p>
+      <p className="hint">{BIOMES[draft.biome ?? 'meadow'].blurb}</p>
 
       <p className="forecast">Tonight: {forecast}</p>
       <p className="hint">{lastNight}</p>
