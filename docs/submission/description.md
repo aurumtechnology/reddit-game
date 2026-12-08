@@ -1,7 +1,5 @@
 # Primordial: submission description (Devpost)
 
-> Edit before submitting: keep only the claims that work in the app you uploaded to Reddit. Lines marked **(only if it works on Reddit)** depend on Devvit features that are implemented but not yet verified on Reddit.
-
 ## Tagline
 **Design a creature. Reddit's ecosystem decides if it lives.**
 
@@ -9,14 +7,21 @@
 Primordial is a daily pixel-art evolution game that lives in a Reddit post. Every day you design one species (10 DNA points over Size, Speed, Armor and Senses, plus a diet) and release it into your subreddit's shared ecosystem. At midnight US East (05:00 UTC) every species, yours, other players' and a few clearly marked wild ones, competes for survival. In the morning you read what happened: a population chart, a short story in the voice of a nature documentary, who ate whom, and a result card you can paste into a comment.
 
 ## How to judge it in two minutes
-1. **Press "Play now"** on the Design screen to release a species that suits tonight's forecast with one tap, then **press "Watch last night"** at the top. You see a full night report without waiting: the reveal, the result card, the chart race, the story and the Daily Gazette. (If no real night has been played yet, you get a clearly labelled sample night.)
-2. **Press "Play 5 nights now"** to feel the whole loop in one sitting: design a species, play five nights back to back against 8 sample species, earn evolution points and spend them between nights, and see your dynasty (or your fossils) at the end. It is a sandbox: the real daily game is not touched.
+1. **Press "Play now"** on the Play tab to release a species that suits tonight's forecast with one tap, then **open the "Watch" tab** at the bottom. You see a full night report without waiting: the reveal, the result card, the chart race, the story and the Daily Gazette. (If no real night has been played yet, you get a clearly labelled sample night.)
+2. **Open the "5 nights" tab** to feel the whole loop in one sitting: design a species, play five nights back to back against 8 sample species, earn evolution points and spend them between nights, and see your dynasty (or your fossils) at the end. It is a sandbox: the real daily game is not touched.
 3. **Or design your own:** press "Smart start", then "Next: practice night". A practice night runs under tonight's forecast (which can be wrong) so you can iterate.
-4. **Open "Hall of Fame"** for the Daily Gazette, leaderboards and the museum of fossils.
-5. Everything fits a phone screen, and sound is optional (8-bit, off by default).
+4. **Open the "Hall" tab** for the Daily Gazette, leaderboards, feuds and the museum of fossils.
+5. **Open the "Puzzle" tab** for today's puzzle: one rule for everyone, the same rivals and weather, and a leaderboard of best scores.
+6. Everything fits a phone screen, and sound is optional (8-bit, off by default).
 
-## New during the submission period
-Habitats, abilities unlocked by evolution, fossil relics, weekly eras and a **daily puzzle with its own leaderboard**, plus a bottom tab bar (Play, Puzzle, Hall, Watch, 5 nights). The daily puzzle is a second, bite-sized daily challenge next to the ecosystem. Mention these only if they are in the app you uploaded.
+## How the project was significantly updated during the submission period
+- **A daily puzzle with its own leaderboard:** eight rotating rules (for example "armor at least 5"). Everybody plays the same rivals and weather, so scores are comparable.
+- **Habitats:** Meadow, Forest, Wetland, Badlands and Tundra, each with a small gift and a small price.
+- **Abilities unlocked by evolution:** at 3 and 7 evolution points earned, a lineage gets a slot for Camouflage, Venom, Burrow, Forager or Pack instinct.
+- **Fossil relics:** a fossil of yours gives one free level in its strongest trait, once per lineage.
+- **Weekly eras:** each week has a theme (the Cambrian Burst, the Great Swamps, the Dry Age, the Age of Giants, the Long Winter, the Quiet Garden) that gently changes the world for everyone.
+- **A new bottom tab bar** (Play, Puzzle, Hall, Watch, 5 nights), a tidier header, an even layout, and no decorative emoji.
+- All new options are kept within about 12% of the plain build by automated balance tests.
 
 ## Delightful UX
 - **Play now** releases a good species in one tap; for those who want to tinker there are three clear steps: **Design, Test, Release** (plus an optional **Evolve** step when you have points). One panel at a time, no walls of text, three short tips on first play.
@@ -36,13 +41,14 @@ Habitats, abilities unlocked by evolution, fossil relics, weekly eras and a **da
 - Shared ecosystems of up to 40 players ("regions"): your species is named by you and eaten by u/someone you actually share the night with, so rivalries are personal.
 - **Nemesis and revenge:** the game remembers who eats whom. Your nemesis is shown with their latest species so you can plan a counter, and eating 10 of theirs in a night, or outliving them when their species dies out, earns a revenge bonus. The Hall of Fame lists the top feuds.
 - A story for every night that names real rivals, a Daily Gazette that turns the night into a headline people can argue about, and a result card made for comments.
-- **(only if it works on Reddit)** Flair "Dynasty N" after each night, a "Post as comment" button, your Snoovatar on the result card, and a live feed card with tonight's forecast and a countdown to the night.
+- A flair ("Dynasty N") after each night, a "Post as comment" button, your Snoovatar on the result card, and a live feed card with tonight's forecast and a countdown to the night.
 
 ## Daily Content
 - **20 events** with their own pixel backdrops: some last several nights (ice age, drought), the same event never repeats back to back, and rare ones (the Great Dying, volcanic winter, a golden age) are spaced out.
 - A forecast with a stated chance, so each day is a decision with risk. Multi-night events are announced as "night 2 of 3", rare catastrophes get a day-ahead omen (sometimes false), and weather nudges the numbers.
 - **Weekly seasons** with standings and a champion, a **community goal** the whole ecosystem works on together, tappable **player cards**, and a result card you can save as a **PNG**.
 - **Fair play and quiet-day fixes:** tonight's builds stay secret until the night is over, wild hunters join small ecosystems, the season champion earns a flair and title, and the night ends at midnight US East, shown in the player's own time.
+- A **daily puzzle** with a rotating rule and a leaderboard, and a **weekly era** that changes the feel of the whole week.
 - After all 10 evolution points, a lineage can **ascend** and earn a golden crown, so there is always a next goal.
 - Surviving earns evolution points and sometimes a free mutation, so a dynasty grows; extinction leaves a fossil in the museum.
 - A narrator with 250+ lines, including lines for every event and the night's weather, that avoids repeating what you read lately, and a Daily Gazette written from the night's results.
@@ -50,7 +56,8 @@ Habitats, abilities unlocked by evolution, fossil relics, weekly eras and a **da
 ## Built with
 Devvit Web, React, TypeScript, Hono and Redis, with the Silkscreen pixel font. All game rules live in plain TypeScript with automated tests (simulation, balance, game rules, narrator, sprites).
 
-## Links (add before submitting)
-- App listing: developers.reddit.com/apps/<your-app-name>
+## Links
+- App listing: developers.reddit.com/apps/primordial-game (replace with the exact link from your app page)
 - Demo post: r/PrimordialCreatureLab (add the post link)
-- Video (optional, under one minute) and public repository (optional)
+- Public repository: https://github.com/aurumtechnology/reddit-game (only if the repository is public)
+- Video (optional, under one minute): add the link
