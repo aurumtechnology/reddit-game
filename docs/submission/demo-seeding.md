@@ -1,25 +1,23 @@
-# Primordial: plan danych demo (żywy ekosystem dla sędziów)
+# Primordial: demo data for the judges (the quick way, for today)
 
-Cel: gdy sędzia otworzy demo post, ma zobaczyć żywy ekosystem, prawdziwych rywali i prawdziwą rozstrzygniętą noc. Konkurs wymaga publicznego subreddita z mniej niż 200 członkami, więc zapraszamy tylko kilka osób.
+Goal: when a judge opens the demo post, the ecosystem is alive: rivals, a resolved night, a Gazette, leaderboards and a fossil museum.
 
-## Ilu i kogo
-- **5–10 osób** (znajomi, rodzina, współpracownicy). Każda z innym kontem Reddita. Obie osoby z zespołu też grają.
-- Poproście o różne style, żeby ekosystem był ciekawy: ktoś ciężko opancerzony, ktoś szybki, ktoś mięsożerny, ktoś padlinożerca, ktoś roślinożerny.
+## The quick way (about 5 minutes, no friends needed)
+1. Open your test subreddit as a moderator.
+2. Open the subreddit's mod menu and run **"Primordial: add 5 demo nights"**. A toast says "Demo ready: 5 nights with N sample players". It runs once per subreddit.
+3. Open the game post with your own account. Press **Play now** and wait for the next night to read a report (or open "Watch" to see last night with the sample players).
+4. Check the **Hall** tab: Gazette, leaderboards and the museum should have content.
 
-## Harmonogram (przykład; dopasujcie do dat)
-| Kiedy | Co |
-|---|---|
-| 5–6.12 | Zaproście znajomych do subreddita testowego i wyślijcie krótką instrukcję (niżej). |
-| 6.12 wieczorem | Każdy wypuszcza gatunek („Release into the wild”). To będzie pierwsza prawdziwa noc. |
-| 7.12 rano (po godz. 05:00 UTC (06:00 w Polsce)) | Pierwsza noc jest rozstrzygnięta. Każdy wchodzi do gry i czyta swój raport (dzięki temu dostaje punkt ewolucji). |
-| 7.12 | Nagrywanie filmu i test „Watch last night” z prawdziwymi rywalami. Znajomi wypuszczają drugi gatunek (np. po ewolucji). |
-| 8.12 | Rezerwa i zgłoszenie. Druga noc rozstrzyga się po godz. 05:00 UTC (06:00 w Polsce) (8.12 o 6:00 czasu polskiego), jeśli będzie potrzebna. |
+The sample players are fictional (`demo-*`, such as "Moss Biter" or "Rock Pancake"). They are not real Reddit accounts and nobody's name is used.
 
-## Instrukcja dla znajomych (do wklejenia)
-> Wejdź do posta z grą Primordial w subreddicie r/PrimordialCreatureLab. Naciśnij „Smart start” albo ustaw 10 punktów DNA, nazwij gatunek i naciśnij „Next: practice night”, a potem „Release into the wild”. Rano wróć i przeczytaj, co się stało. Jeśli przeżyjesz, wydaj punkt ewolucji i wypuść gatunek ponownie. Nie musisz nic więcej.
+## Optional: a few real players
+If you have a few minutes to spare, ask 3-5 people (with separate accounts) to open the post and press **Play now**. Real rivals make the story richer. The subreddit must stay public with fewer than 200 members.
 
-## Czego pilnować
-- Subreddit publiczny i poniżej 200 członków. Nie wymagajcie od znajomych nic poza zabawą.
-- Nazwy gatunków przechodzą filtr, ale przejrzyjcie ekosystem przed nagraniem filmu i przed zgłoszeniem (usuńcie lub poproście o zmianę obraźliwych nazw).
-- Nie wpisujcie w grze danych osobowych. Nie nagrywajcie nicków znajomych bez ich zgody; w razie wątpliwości użyjcie osobnych kont testowych.
-- Jeśli znajomi nie zdążą, „Watch last night” pokaże noc pilotażową (podpisaną jako przykładową), ale prawdziwa noc wygląda lepiej.
+Message to paste:
+> Open the Primordial post in r/<your subreddit> and press "Play now". Come back after the night (05:00 UTC) and read what happened to your creature.
+
+## Check before you submit
+- [ ] The subreddit is public and has fewer than 200 members.
+- [ ] Species names in the ecosystem are fine (the name filter catches most things, but look through the Hall once).
+- [ ] No personal data on any screen you show in the video.
+- [ ] After you submit, do not delete the post or the app until the judging period ends (16.12).
