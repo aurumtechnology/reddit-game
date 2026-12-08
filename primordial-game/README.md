@@ -48,7 +48,7 @@ Every trait beats exactly one other trait and loses to one: **Armor beats Size, 
 ## Reddit features
 
 - Players live in **regions** of at most 40, so rivals are people you actually share the night with.
-- A flair after each night, a **Post as comment** button on the result card (copying is the fallback), the player's Snoovatar on the card, and a daily **Chronicle** post made from the Gazette.
+- A flair after each night, a **Post as comment** button on the result card (copying is the fallback), the player's Snoovatar on the card.
 - A **feed card** with tonight's forecast, the number of species and a countdown to the night.
 - A moderator menu item creates a game post, and another fills a fresh subreddit with five nights played by sample players so the game is never empty.
 

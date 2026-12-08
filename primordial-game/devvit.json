@@ -47,13 +47,5 @@
     "reddit": {
       "enable": true
     }
-  },
-  "scheduler": {
-    "tasks": {
-      "chronicle": {
-        "endpoint": "/internal/scheduler/chronicle",
-        "cron": "5 5 * * *"
-      }
-    }
   }
 }

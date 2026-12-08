@@ -36,7 +36,7 @@ Habitats, abilities unlocked by evolution, fossil relics, weekly eras and a **da
 - Shared ecosystems of up to 40 players ("regions"): your species is named by you and eaten by u/someone you actually share the night with, so rivalries are personal.
 - **Nemesis and revenge:** the game remembers who eats whom. Your nemesis is shown with their latest species so you can plan a counter, and eating 10 of theirs in a night, or outliving them when their species dies out, earns a revenge bonus. The Hall of Fame lists the top feuds.
 - A story for every night that names real rivals, a Daily Gazette that turns the night into a headline people can argue about, and a result card made for comments.
-- **(only if it works on Reddit)** Flair "Dynasty N" after each night, a "Post as comment" button, your Snoovatar on the result card, a daily Chronicle post and a live feed card with tonight's forecast and a countdown to the night.
+- **(only if it works on Reddit)** Flair "Dynasty N" after each night, a "Post as comment" button, your Snoovatar on the result card, and a live feed card with tonight's forecast and a countdown to the night.
 
 ## Daily Content
 - **20 events** with their own pixel backdrops: some last several nights (ice age, drought), the same event never repeats back to back, and rare ones (the Great Dying, volcanic winter, a golden age) are spaced out.
