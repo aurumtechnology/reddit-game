@@ -15,6 +15,9 @@ Primordial is a daily pixel-art evolution game that lives in a Reddit post. Ever
 4. **Open "Hall of Fame"** for the Daily Gazette, leaderboards and the museum of fossils.
 5. Everything fits a phone screen, and sound is optional (8-bit, off by default).
 
+## New during the submission period
+Habitats, abilities unlocked by evolution, fossil relics, weekly eras and a **daily puzzle with its own leaderboard**, plus a bottom tab bar (Play, Puzzle, Hall, Watch, 5 nights). The daily puzzle is a second, bite-sized daily challenge next to the ecosystem. Mention these only if they are in the app you uploaded.
+
 ## Delightful UX
 - **Play now** releases a good species in one tap; for those who want to tinker there are three clear steps: **Design, Test, Release** (plus an optional **Evolve** step when you have points). One panel at a time, no walls of text, three short tips on first play.
 - "Smart start" tries six builds against tonight's forecast and fills in the best one, so a new player gets a good start in ten seconds.

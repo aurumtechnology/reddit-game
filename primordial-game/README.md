@@ -22,9 +22,19 @@ A day is a short path: **Evolve** (only when you have points) → **Design** →
 3. **Release:** you enter tonight's ecosystem. You can still tweak your species until midnight US East.
 4. **Morning:** read the report. Survived? Your dynasty grows and you earn an evolution point. Extinct? You get a fossil in the museum and a one-tap suggestion for what to change.
 
+The five tabs at the bottom are always in reach: **Play**, **Puzzle** (the daily puzzle), **Hall** (Gazette, leaderboards, fossils), **Watch** (replay last night) and **5 nights** (a full run in one sitting). The speaker icon at the top turns the sound on or off.
+
 ## The rules of nature
 
 Every trait beats exactly one other trait and loses to one: **Armor beats Size, Speed beats Armor, Senses beat Speed, Size beats Senses.** An even build is safe but never wins big. Your first **three nights** are protected by a beginner shield, so the start is gentle. Tonight's builds are secret until the night is over; the Design screen only shows how many species entered and what they eat.
+
+## More ways to play
+
+- **Habitats:** choose Meadow, Forest, Wetland, Badlands or Tundra for your species. Each has a small gift and a small price.
+- **Abilities:** at 3 and 7 evolution points earned, a lineage unlocks a slot for one of five abilities (Camouflage, Venom, Burrow, Forager, Pack instinct). They reset if the lineage dies out.
+- **Fossil relics:** dig up a relic from one of your fossils for a free level in its strongest trait, once per lineage.
+- **Weekly eras:** every week has a theme (for example the Great Swamps or the Long Winter) that gently changes the world for everybody.
+- **Daily puzzle:** one rule per day (for example "armor at least 5"), the same rivals and weather for everyone, and a leaderboard of the best scores.
 
 ## What makes it daily
 
