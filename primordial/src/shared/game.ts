@@ -16,6 +16,8 @@ import { buildGazette } from './gazette';
 import type { Gazette } from './gazette';
 import { checkName, randomName } from './names';
 import { hashSeed } from './rng';
+import { ABILITY_IDS, abilitySlots, BIOME_IDS, eraForSeason, fossilTrait, puzzleForDay } from './expansion';
+import type { AbilityId, BiomeId } from './expansion';
 import { analyzeFate, resultCard, writeStory } from './narrator';
 import type { Cause, Fate, Story } from './narrator';
 import { NoopRedditActions } from './redditActions';
@@ -59,6 +61,8 @@ export interface SpeciesInput {
   name: unknown;
   dna: unknown;
   diet: unknown;
+  /** Where the species lives. Optional: the saved choice stays when it is left out. */
+  biome?: unknown;
 }
 
 export interface Profile {
@@ -109,6 +113,12 @@ export interface Profile {
   goalBonusSeason: number;
   /** The night on which the community-goal bonus was given, if it was just now. */
   lastGoalBonus: string | null;
+  /** The habitat of this player's species. */
+  biome: BiomeId;
+  /** Abilities chosen for this lineage (as many as the evolution points earned allow). Reset on extinction. */
+  abilities: AbilityId[];
+  /** The fossil whose relic this lineage already used, if any. One relic per lineage. */
+  relicFossil: string | null;
 }
 
 /** The player who ate the most of yours, with their latest species when it is known. */
@@ -237,6 +247,24 @@ export interface EcosystemInfo {
   diets: Record<Diet, number>;
 }
 
+export interface PuzzleRow {
+  user: string;
+  score: number;
+  name: string;
+  diet: Diet;
+  dna: Dna;
+}
+
+export interface PuzzleView {
+  day: string;
+  id: string;
+  title: string;
+  rule: string;
+  board: PuzzleRow[];
+  mine: (PuzzleRow & { rank: number }) | null;
+  players: number;
+}
+
 export interface GameState {
   today: string;
   /** The ecosystem this player lives in (or will join on the first release). */
@@ -259,6 +287,8 @@ export interface GameState {
   nemesis: Nemesis | null;
   /** This week's season and community goal. */
   season: SeasonInfo;
+  /** The theme of this week: a small, steady tweak to the world. */
+  era: { id: string; name: string; blurb: string };
 }
 
 export function addDays(dayKey: string, days: number): string {
@@ -297,6 +327,9 @@ function newProfile(user: string): Profile {
     extinctions: 0,
     lastAppliedDay: null,
     lastSpecies: null,
+    biome: 'meadow',
+    abilities: [],
+    relicFossil: null,
     evoPoints: 0,
     evo: emptyEvo(),
     evoEarned: 0,
@@ -340,7 +373,10 @@ export class GameService {
     if (!raw) return newProfile(user);
     // Older saved profiles have no evolution fields: fill them in.
     const stored = JSON.parse(raw) as Partial<Profile>;
-    return { ...newProfile(user), ...stored, evo: normalizeEvo(stored.evo) };
+    const merged = { ...newProfile(user), ...stored, evo: normalizeEvo(stored.evo) };
+    if (!(BIOME_IDS as readonly string[]).includes(merged.biome)) merged.biome = 'meadow';
+    merged.abilities = (merged.abilities ?? []).filter((a) => (ABILITY_IDS as readonly string[]).includes(a)).slice(0, abilitySlots(merged.evoEarned));
+    return merged;
   }
 
   private async saveProfile(profile: Profile): Promise<void> {
@@ -383,6 +419,11 @@ export class GameService {
     const dnaError = validateDna(input.dna);
     if (dnaError) return { ok: false, error: dnaError };
     if (!isDiet(input.diet)) return { ok: false, error: 'Pick a diet: plants, meat or scavenger' };
+    let biome = profile.biome ?? 'meadow';
+    if (input.biome !== undefined) {
+      if (typeof input.biome !== 'string' || !(BIOME_IDS as readonly string[]).includes(input.biome)) return { ok: false, error: 'Unknown habitat' };
+      biome = input.biome as BiomeId;
+    }
     return {
       ok: true,
       value: {
@@ -395,6 +436,8 @@ export class GameService {
         wild: false,
         shielded: profile.shieldNights > 0,
         crowns: profile.ascensions,
+        biome,
+        abilities: [...(profile.abilities ?? [])],
       },
     };
   }
@@ -409,6 +452,7 @@ export class GameService {
     const species = built.value;
     await this.store.hSet(`day:${today}:entries:${region}`, user, JSON.stringify(species));
     profile.lastSpecies = species;
+    profile.biome = species.biome ?? profile.biome;
     profile.hasPlayed = true;
     await this.saveProfile(profile);
     return { ok: true, value: species };
@@ -559,6 +603,8 @@ export class GameService {
         profile.evoEarned = legacy;
         profile.lastLegacy = legacy;
         profile.evo = emptyEvo();
+        profile.abilities = [];
+        profile.relicFossil = null;
       }
       profile.bestLineage = Math.max(profile.bestLineage, profile.lineageDays);
       // Remember which sentences this player has now read, so tomorrow's story reads differently.
@@ -605,7 +651,7 @@ export class GameService {
     const today = this.today();
     if (profile.region !== null) {
       const existing = (await this.entries(today, profile.region)).find((s) => s.id === speciesIdFor(user));
-      if (existing) await this.store.hSet(`day:${today}:entries:${profile.region}`, user, JSON.stringify({ ...existing, evo: { ...profile.evo } }));
+      if (existing) await this.store.hSet(`day:${today}:entries:${profile.region}`, user, JSON.stringify({ ...existing, evo: { ...profile.evo }, abilities: [...profile.abilities] }));
     }
     return { ok: true, value: profile };
   }
@@ -617,7 +663,66 @@ export class GameService {
     if (profile.region === null) return;
     const today = this.today();
     const existing = (await this.entries(today, profile.region)).find((s) => s.id === speciesIdFor(user));
-    if (existing) await this.store.hSet(`day:${today}:entries:${profile.region}`, user, JSON.stringify({ ...existing, evo: { ...profile.evo }, crowns: profile.ascensions }));
+    if (existing) await this.store.hSet(`day:${today}:entries:${profile.region}`, user, JSON.stringify({ ...existing, evo: { ...profile.evo }, crowns: profile.ascensions, abilities: [...profile.abilities], biome: profile.biome }));
+  }
+
+  /** Picks or drops an ability. Slots open as the lineage earns evolution points; extinction resets the choice. */
+  async chooseAbility(user: string, id: unknown): Promise<Result<Profile>> {
+    if (typeof id !== 'string' || !(ABILITY_IDS as readonly string[]).includes(id)) return { ok: false, error: 'Unknown ability' };
+    const ability = id as AbilityId;
+    const profile = await this.loadProfile(user);
+    if (profile.abilities.includes(ability)) {
+      profile.abilities = profile.abilities.filter((a) => a !== ability);
+    } else {
+      if (profile.abilities.length >= abilitySlots(profile.evoEarned)) return { ok: false, error: 'No free ability slot yet. Earn more evolution points, or drop one first' };
+      profile.abilities = [...profile.abilities, ability];
+    }
+    await this.syncEntry(profile, user);
+    return { ok: true, value: profile };
+  }
+
+  /** Claims the relic of one of the player's fossils: one free level in that fossil's strongest trait, once per lineage. */
+  async claimRelic(user: string, fossilId: unknown): Promise<Result<Profile>> {
+    const profile = await this.loadProfile(user);
+    const fossil = profile.fossils.find((f) => f.id === fossilId);
+    if (!fossil) return { ok: false, error: 'That fossil is not yours' };
+    if (profile.relicFossil) return { ok: false, error: 'This lineage already carries a relic' };
+    if (!profile.hasPlayed) return { ok: false, error: 'Release a species first' };
+    const trait = fossilTrait(fossil);
+    if (profile.evo[trait] >= MAX_EVO_PER_TRAIT) return { ok: false, error: 'That trait is fully evolved already' };
+    profile.evo[trait] += 1;
+    profile.relicFossil = fossil.id;
+    await this.syncEntry(profile, user);
+    return { ok: true, value: profile };
+  }
+
+  /** Today's puzzle and the leaderboard, with the player's best score. */
+  async puzzle(user: string): Promise<PuzzleView> {
+    const day = this.today();
+    const p = puzzleForDay(day);
+    const rows = Object.entries(await this.store.hGetAll(`puzzle:${day}`))
+      .map(([u, v]) => ({ user: u, ...(JSON.parse(v) as Omit<PuzzleRow, 'user'>) }))
+      .sort((a, b) => b.score - a.score || a.user.localeCompare(b.user));
+    const mine = rows.findIndex((r) => r.user === user);
+    return { day, id: p.id, title: p.title, rule: p.rule, board: rows.slice(0, 10), mine: mine >= 0 ? { ...(rows[mine] as PuzzleRow), rank: mine + 1 } : null, players: rows.length };
+  }
+
+  /** Plays today's puzzle: the same rival field and weather for everybody, no levels, no habitat. The best score stays. */
+  async solvePuzzle(user: string, input: SpeciesInput): Promise<Result<PuzzleView & { score: number; survived: boolean }>> {
+    const built = this.build(user, { ...input, biome: 'meadow' }, { ...newProfile(user), evo: emptyEvo() });
+    if (!built.ok) return built;
+    const day = this.today();
+    const p = puzzleForDay(day);
+    const broken = p.check(built.value.dna, built.value.diet);
+    if (broken) return { ok: false, error: broken };
+    const me: Species = { ...built.value, shielded: false, crowns: 0, abilities: [], biome: 'meadow' };
+    const result = simulate([...WILD_SPECIES, me], environmentForDate(day)).results[me.id] as SpeciesResult;
+    const score = result.survived ? result.end : 0;
+    const key = `puzzle:${day}`;
+    const old = (await this.store.hGetAll(key))[user];
+    const best = old ? (JSON.parse(old) as { score: number }).score : -1;
+    if (score > best) await this.store.hSet(key, user, JSON.stringify({ score, name: me.name, diet: me.diet, dna: me.dna }));
+    return { ok: true, value: { ...(await this.puzzle(user)), score, survived: result.survived } };
   }
 
   /**
@@ -652,7 +757,7 @@ export class GameService {
       const seed = hashSeed(`smart:${user}:${today}:${k}`);
       const { dna, diet } = randomBuild(seed);
       const name = randomName(seed);
-      const me: Species = { id: speciesIdFor(user), name, owner: user, dna, evo: { ...profile.evo }, diet, wild: false, shielded: profile.shieldNights > 0, crowns: profile.ascensions };
+      const me: Species = { id: speciesIdFor(user), name, owner: user, dna, evo: { ...profile.evo }, diet, wild: false, shielded: profile.shieldNights > 0, crowns: profile.ascensions, biome: profile.biome, abilities: [...profile.abilities] };
       const sim = simulate([...WILD_SPECIES, ...botsFor(today, region, others.length + 1), ...others, me], env);
       const r = sim.results[me.id] as SpeciesResult;
       const score = (r.survived ? 1000 : 0) + r.end;
@@ -1056,6 +1161,10 @@ export class GameService {
       nextNightAt: dayEndsAt(today),
       nemesis: await this.nemesisFor(profile),
       season: await this.seasonInfo(user),
+      era: (() => {
+        const e = eraForSeason(seasonIndex(today));
+        return { id: e.id, name: e.name, blurb: e.blurb };
+      })(),
     };
   }
 }

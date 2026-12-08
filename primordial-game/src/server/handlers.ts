@@ -1,4 +1,4 @@
-import { addDays, type GameService } from '../shared/game';
+import { addDays, type GameService, type SpeciesInput } from '../shared/game';
 
 export interface HandlerResponse {
   status: number;
@@ -66,6 +66,27 @@ export function createHandlers(game: GameService) {
       if (!user) return unauthenticated;
       const result = await game.ascend(user);
       return result.ok ? { status: 200, json: { profile: result.value } } : { status: 400, json: { error: result.error } };
+    },
+    async ability(user: string | null, body: unknown): Promise<HandlerResponse> {
+      if (!user) return unauthenticated;
+      const id = typeof body === 'object' && body !== null ? (body as Record<string, unknown>).id : undefined;
+      const result = await game.chooseAbility(user, id);
+      return result.ok ? { status: 200, json: { profile: result.value } } : { status: 400, json: { error: result.error } };
+    },
+    async relic(user: string | null, body: unknown): Promise<HandlerResponse> {
+      if (!user) return unauthenticated;
+      const id = typeof body === 'object' && body !== null ? (body as Record<string, unknown>).fossil : undefined;
+      const result = await game.claimRelic(user, id);
+      return result.ok ? { status: 200, json: { profile: result.value } } : { status: 400, json: { error: result.error } };
+    },
+    async puzzle(user: string | null): Promise<HandlerResponse> {
+      if (!user) return unauthenticated;
+      return { status: 200, json: await game.puzzle(user) };
+    },
+    async puzzleSolve(user: string | null, body: unknown): Promise<HandlerResponse> {
+      if (!user) return unauthenticated;
+      const result = await game.solvePuzzle(user, (body ?? {}) as SpeciesInput);
+      return result.ok ? { status: 200, json: result.value } : { status: 400, json: { error: result.error } };
     },
     async smartStart(user: string | null, body: unknown): Promise<HandlerResponse> {
       if (!user) return unauthenticated;

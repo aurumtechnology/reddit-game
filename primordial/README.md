@@ -115,3 +115,13 @@ Design decisions worth knowing: the server never trusts the client for DNA, evol
 - `TODO.md`: what is left, what is unverified and what needs accounts.
 - `DEVVIT-TODO.md`: how to connect the game to Devvit (in Polish).
 - `../docs/submission/`: hackathon submission material (description, video script, checklist, demo seeding plan).
+
+## Expansion (branch `feature/expansion`)
+
+Five additions on top of the submitted game. All numbers live in `src/shared/expansion.ts`, and `tests/expansion.test.ts` keeps each option within about 12% of the plain build.
+
+- **Habitats**: meadow, forest, wetland, badlands, tundra. A small gift and a small price each.
+- **Abilities**: unlocked at 3 and 7 evolution points earned (camouflage, venom, burrow, forager, pack instinct). Reset when the lineage dies out.
+- **Eras**: each week has a theme (Cambrian Burst, Great Swamps, Dry Age, Age of Giants, Long Winter, Quiet Garden) that tweaks the world a little.
+- **Relics**: a fossil of yours gives one free level in its strongest trait, once per lineage.
+- **Daily puzzle**: one rule per day, same rivals and weather for everyone, a leaderboard of best scores.

@@ -61,36 +61,39 @@ describe('a gentler start and a softer end', () => {
   });
 
   it('keeps a legacy when a lineage dies out: half the points earned, at most three', async () => {
-    const { game, nextDay } = setup();
-    const store = (game as unknown as { store: MemoryStore }).store;
-    await game.release('kasia', input('Veteran'));
-    nextDay();
-    await game.state('kasia');
-    // Pretend the lineage has earned 9 points, then make the next night fatal.
-    const raw = JSON.parse((await store.get('profile:kasia'))!) as Record<string, unknown>;
-    raw.evoEarned = 9;
-    raw.evoPoints = 9;
-    raw.shieldNights = 0;
-    await store.set('profile:kasia', JSON.stringify(raw));
     const { allBuilds, DIETS } = await import('../src/shared/dna');
     const { environmentForDate } = await import('../src/shared/environment');
     const { simulate } = await import('../src/shared/sim');
     const { WILD_SPECIES } = await import('../src/shared/wild');
-    let doomed: { dna: ReturnType<typeof allBuilds>[number]; diet: (typeof DIETS)[number] } | null = null;
+    const candidates: { dna: ReturnType<typeof allBuilds>[number]; diet: (typeof DIETS)[number] }[] = [];
     for (const dna of allBuilds()) {
       for (const diet of DIETS) {
         const me = { id: 'u-kasia', name: 'x', owner: 'kasia', dna, diet, wild: false, evo: { size: 0, speed: 0, armor: 0, senses: 0, fertility: 0, endurance: 0 } };
-        if (!simulate([...WILD_SPECIES, me], environmentForDate('2026-12-03')).results['u-kasia']!.survived) {
-          doomed = { dna, diet };
-          break;
-        }
+        if (!simulate([...WILD_SPECIES, me], environmentForDate('2026-12-03')).results['u-kasia']!.survived) candidates.push({ dna, diet });
       }
-      if (doomed) break;
     }
-    expect(doomed).not.toBeNull();
-    await game.release('kasia', { name: 'Last Stand', ...doomed! });
-    nextDay();
-    const after = (await game.state('kasia')).profile;
+    expect(candidates.length).toBeGreaterThan(0);
+    // The real night also has the other players in it, so try the doomed builds until one really dies.
+    let after!: Awaited<ReturnType<typeof game0.state>>['profile'];
+    let game0!: GameService;
+    for (const doomed of candidates.slice(0, 25)) {
+      const { game, nextDay } = setup();
+      game0 = game;
+      const store = (game as unknown as { store: MemoryStore }).store;
+      await game.release('kasia', input('Veteran'));
+      nextDay();
+      await game.state('kasia');
+      // Pretend the lineage has earned 9 points, then make the next night fatal.
+      const raw = JSON.parse((await store.get('profile:kasia'))!) as Record<string, unknown>;
+      raw.evoEarned = 9;
+      raw.evoPoints = 9;
+      raw.shieldNights = 0;
+      await store.set('profile:kasia', JSON.stringify(raw));
+      await game.release('kasia', { name: 'Last Stand', ...doomed });
+      nextDay();
+      after = (await game.state('kasia')).profile;
+      if (after.extinctions === 1) break;
+    }
     expect(after.extinctions).toBe(1);
     expect(after.evoPoints).toBe(LEGACY_MAX); // floor(9 / 2) = 4, capped at 3
     expect(after.lastLegacy).toBe(LEGACY_MAX);

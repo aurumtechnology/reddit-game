@@ -48,6 +48,10 @@ api.get('/state', (c) => guard(c, async () => handlers().state(await currentUser
 api.post('/trial', (c) => guard(c, async () => handlers().trial(await currentUser(), await body(c))));
 api.post('/release', (c) => guard(c, async () => handlers().release(await currentUser(), await body(c))));
 api.post('/evolve', (c) => guard(c, async () => handlers().evolve(await currentUser(), await body(c))));
+api.post('/ability', (c) => guard(c, async () => handlers().ability(await currentUser(), await body(c))));
+api.post('/relic', (c) => guard(c, async () => handlers().relic(await currentUser(), await body(c))));
+api.get('/puzzle', (c) => guard(c, async () => handlers().puzzle(await currentUser())));
+api.post('/puzzle', (c) => guard(c, async () => handlers().puzzleSolve(await currentUser(), await body(c))));
 api.post('/ascend', (c) => guard(c, async () => handlers().ascend(await currentUser())));
 api.post('/smartstart', (c) => guard(c, async () => handlers().smartStart(await currentUser(), await body(c))));
 api.get('/hall', (c) => guard(c, async () => handlers().hall(await currentUser())));

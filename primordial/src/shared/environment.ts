@@ -1,4 +1,6 @@
+import { eraForSeason } from './expansion';
 import { hashSeed, mulberry32 } from './rng';
+import { seasonIndex } from './season';
 import type { Environment } from './types';
 
 export const ENVIRONMENTS: readonly Environment[] = [
@@ -116,9 +118,22 @@ function withModifier(env: Environment, m: Modifier | null): Environment {
   };
 }
 
-/** The environment of a night: the event plus the weather of that date. */
+/** The theme of the week on top of the event and the weather: a small, steady tweak. */
+function withEra(env: Environment, dateKey: string): Environment {
+  const era = eraForSeason(seasonIndex(dateKey));
+  return {
+    ...env,
+    plants: env.plants * era.plants,
+    predation: env.predation * era.predation,
+    chill: env.chill * era.chill,
+    hazard: env.hazard * era.hazard,
+    era: { id: era.id, label: era.name },
+  };
+}
+
+/** The environment of a night: the event, the weather and the era of that date. */
 export function environmentForDate(dateKey: string): Environment {
-  return withModifier(nightInfoForDate(dateKey).env, modifierForDate(dateKey));
+  return withEra(withModifier(nightInfoForDate(dateKey).env, modifierForDate(dateKey)), dateKey);
 }
 
 function shiftDay(dateKey: string, days: number): string {
@@ -160,7 +175,7 @@ export function forecastForDate(dateKey: string): Forecast {
 /** The environment the forecast names, with the night's weather. Practice nights use this one, because it can be wrong. */
 export function forecastEnvironment(dateKey: string): Environment {
   const f = forecastForDate(dateKey);
-  return withModifier(ENVIRONMENTS.find((e) => e.id === f.envId) as Environment, modifierForDate(dateKey));
+  return withEra(withModifier(ENVIRONMENTS.find((e) => e.id === f.envId) as Environment, modifierForDate(dateKey)), dateKey);
 }
 
 export interface Omen {

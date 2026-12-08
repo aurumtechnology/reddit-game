@@ -1,3 +1,5 @@
+import type { AbilityId, BiomeId } from './expansion';
+
 export type Diet = 'plants' | 'meat' | 'scavenger';
 
 export interface Dna {
@@ -28,6 +30,8 @@ export interface Species {
   shielded?: boolean; // first species of a player: predators hit it less
   bot?: boolean; // a wild hunter that joins quiet ecosystems
   crowns?: number; // times the lineage ascended; shown as a golden crown
+  biome?: BiomeId; // where the species lives; a small trade-off, see expansion.ts
+  abilities?: AbilityId[]; // unlocked by evolution
 }
 
 export interface Environment {
@@ -42,6 +46,8 @@ export interface Environment {
   rare?: boolean; // catastrophes and golden ages
   /** The night's weather on top of the event: a small tweak of the numbers above. */
   modifier?: { id: string; label: string };
+  /** The theme of the week, on top of the event and the weather. */
+  era?: { id: string; label: string };
 }
 
 export type SimEventKind = 'extinct' | 'boom' | 'crash';

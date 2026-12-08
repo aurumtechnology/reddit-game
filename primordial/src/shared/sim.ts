@@ -1,4 +1,5 @@
 import { effectiveDna, evoTotal } from './evolution';
+import { modsFor } from './expansion';
 import type { Dna, Environment, SimEvent, SimResult, Species, SpeciesResult } from './types';
 
 export const STEPS = 100;
@@ -27,13 +28,14 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 export function killChance(pred: Species, prey: Species, env: Environment): number {
   const base = clamp(0.3 + 0.4 * advantage(effectiveDna(pred), effectiveDna(prey)), 0.03, 0.9);
   const shield = prey.shielded ? 0.5 : 1;
-  return clamp(base * env.predation * shield, 0, 0.95);
+  return clamp(base * env.predation * shield * modsFor(prey).predationTaken * modsFor(pred).predationDealt, 0, 0.95);
 }
 
 /** Food needed per individual. Evolution is not free: every level costs a little food. */
 function upkeep(s: Species, env: Environment): number {
   const d = effectiveDna(s);
-  return 0.8 + 0.05 * d.size + 0.03 * d.speed + env.chill * Math.max(0, 10 - d.size) * 0.02 + TUNING.evoUpkeep * evoTotal(s.evo);
+  const m = modsFor(s);
+  return 0.8 + 0.05 * d.size + 0.03 * d.speed + env.chill * m.chill * Math.max(0, 10 - d.size) * 0.02 + TUNING.evoUpkeep * evoTotal(s.evo) + m.upkeepAdd;
 }
 
 export const TUNING = {
@@ -102,7 +104,7 @@ export function simulate(species: Species[], env: Environment): SimResult {
     const grazeTotal = grazeWeight.reduce((a, b) => a + b, 0);
     grazers.forEach((s, i) => {
       const share = grazeTotal > 0 ? (grazeWeight[i] as number) / grazeTotal : 0;
-      intake[s.id] = Math.min(demand[s.id] as number, T.plantSupply * supply * env.plants * share);
+      intake[s.id] = Math.min(demand[s.id] as number, T.plantSupply * supply * env.plants * share * modsFor(s).plantFood);
     });
 
     // Hunting: raw kills per (prey, predator), then capped per prey species.
@@ -136,7 +138,7 @@ export function simulate(species: Species[], env: Environment): SimResult {
         result.eatenBy[predId] = (result.eatenBy[predId] ?? 0) + real;
         const chompKey = `${Math.floor((step - 1) / 4)}:${indexOf.get(predId)}:${indexOf.get(prey.id)}`;
         chompAcc.set(chompKey, (chompAcc.get(chompKey) ?? 0) + real);
-        intake[predId] = (intake[predId] as number) + real * (T.foodPerKill + 0.3 * effectiveDna(prey).size);
+        intake[predId] = (intake[predId] as number) + real * (T.foodPerKill + 0.3 * effectiveDna(prey).size) * modsFor(prey).venom;
       }
       result.eatenTotal += eatenOf[prey.id] ?? 0;
     }
@@ -150,7 +152,7 @@ export function simulate(species: Species[], env: Environment): SimResult {
     let eatenCarrion = 0;
     scavs.forEach((s, i) => {
       const share = scavTotal > 0 ? (scavWeight[i] as number) / scavTotal : 0;
-      const got = Math.min(demand[s.id] as number, pool * share);
+      const got = Math.min(demand[s.id] as number, pool * share * modsFor(s).scavFood);
       intake[s.id] = got;
       eatenCarrion += got;
     });
@@ -162,10 +164,11 @@ export function simulate(species: Species[], env: Environment): SimResult {
       const n = pop[s.id] as number;
       const fed = clamp((intake[s.id] as number) / (demand[s.id] as number), 0, 1);
       const evo = s.evo;
-      const births = n * T.birthRate * (1 + T.fertilityBirth * (evo?.fertility ?? 0)) * fed * Math.max(0, 1 - n / T.maxPop);
+      const mods = modsFor(s);
+      const births = n * T.birthRate * (1 + T.fertilityBirth * (evo?.fertility ?? 0)) * mods.births * fed * Math.max(0, 1 - n / T.maxPop);
       const hunger = n * T.hungerDeath * (1 - T.enduranceHunger * (evo?.endurance ?? 0)) * (1 - fed);
       const base = n * T.baseDeath;
-      const hazard = n * env.hazard * 0.03 * (Math.max(0, 10 - effectiveDna(s).armor) / 10) * (1 - T.enduranceHazard * (evo?.endurance ?? 0));
+      const hazard = n * env.hazard * 0.03 * (Math.max(0, 10 - effectiveDna(s).armor) / 10) * (1 - T.enduranceHazard * (evo?.endurance ?? 0)) * mods.hazard;
       const eaten = eatenOf[s.id] ?? 0;
       const next = n + births - hunger - base - hazard - eaten;
       newCarrion += hunger + base + hazard + eaten * 0.3;

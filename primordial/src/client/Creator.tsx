@@ -4,6 +4,7 @@ import { randomName } from '../shared/names';
 import type { Diet, Dna, Evo } from '../shared/types';
 import type { SpeciesDraft } from './api';
 import { EVO_INFO, EVO_TRAITS, evoTotal, spriteDna } from '../shared/evolution';
+import { BIOME_IDS, BIOMES } from '../shared/expansion';
 import { CreatureSprite } from './CreatureSprite';
 import { Stage } from './Stage';
 
@@ -150,6 +151,15 @@ export function Creator({ draft, onChange, forecast, busy, error, onNext, evo, c
         ))}
       </div>
       <p className="hint">{DIET_INFO[draft.diet].hint}</p>
+
+      <div className="diets" role="radiogroup" aria-label="Habitat">
+        {BIOME_IDS.map((b) => (
+          <button key={b} type="button" role="radio" aria-checked={(draft.biome ?? 'meadow') === b} className={`btn diet ${(draft.biome ?? 'meadow') === b ? 'is-on' : ''}`} onClick={() => onChange({ ...draft, biome: b })}>
+            <span aria-hidden="true">{BIOMES[b].icon}</span> {BIOMES[b].name}
+          </button>
+        ))}
+      </div>
+      <p className="hint">Habitat: {BIOMES[draft.biome ?? 'meadow'].blurb}</p>
 
       <p className="forecast">Tonight: {forecast}</p>
       <p className="hint">{lastNight}</p>

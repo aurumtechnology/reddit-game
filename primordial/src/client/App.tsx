@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { randomBuild, shiftDna, TOTAL_DNA, TRAITS } from '../shared/dna';
 import type { EvoTrait } from '../shared/evolution';
+import type { AbilityId } from '../shared/expansion';
 import { spriteDna } from '../shared/evolution';
 import type { Hall as HallData, PlayerCard as PlayerCardData, Report, Spectate } from '../shared/game';
 import { randomName } from '../shared/names';
@@ -14,6 +15,7 @@ import { EvolutionPanel } from './EvolutionPanel';
 import { FiveNights } from './FiveNights';
 import { Hall } from './Hall';
 import { PlayerCard } from './PlayerCard';
+import { PuzzleView } from './Puzzle';
 import { SeasonPanel } from './SeasonPanel';
 import { Hints } from './Hints';
 import { NemesisPanel } from './NemesisPanel';
@@ -22,14 +24,15 @@ import { isSoundOn, setSoundOn, sfx } from './sound';
 import { Stage } from './Stage';
 import { Stepper, type StepId } from './Stepper';
 
-type View = 'loading' | 'report' | 'play' | 'released' | 'hall' | 'watch' | 'player' | 'run';
+type View = 'loading' | 'report' | 'play' | 'released' | 'hall' | 'watch' | 'player' | 'run' | 'puzzle';
 
 function startingDraft(state: GameState): SpeciesDraft {
   const prev = state.entry ?? state.profile.lastSpecies;
-  if (prev) return { name: prev.name, dna: prev.dna, diet: prev.diet };
+  const biome = state.profile.biome;
+  if (prev) return { name: prev.name, dna: prev.dna, diet: prev.diet, biome };
   const seed = Date.now() % 1_000_000;
   const build = randomBuild(seed);
-  return { name: randomName(seed + 1), dna: build.dna, diet: build.diet };
+  return { name: randomName(seed + 1), dna: build.dna, diet: build.diet, biome };
 }
 
 export function App() {
@@ -178,7 +181,7 @@ export function App() {
 
   const smartStart = () =>
     run(async () => {
-      setDraft(await api.smartStart());
+      setDraft({ ...(await api.smartStart()), biome: draft.biome });
       await refresh(); // it works once a day: the button needs the new state
     });
 
@@ -186,7 +189,7 @@ export function App() {
   const playNow = () =>
     run(async () => {
       sfx('click');
-      const chosen = profile.smartDay === state.today ? draft : await api.smartStart();
+      const chosen = profile.smartDay === state.today ? draft : { ...(await api.smartStart()), biome: draft.biome };
       await api.release(chosen);
       sfx('release');
       await load();
@@ -196,7 +199,7 @@ export function App() {
   const randomDraft = () => {
     const seed = Date.now() % 1_000_000;
     const build = randomBuild(seed);
-    setDraft({ name: randomName(seed + 1), dna: build.dna, diet: build.diet });
+    setDraft({ name: randomName(seed + 1), dna: build.dna, diet: build.diet, biome: draft.biome });
   };
 
   const openPlayer = (user: string) =>
@@ -221,10 +224,35 @@ export function App() {
       await refresh();
     });
 
+  const chooseAbility = (id: AbilityId) =>
+    run(async () => {
+      await api.ability(id);
+      sfx('click');
+      await refresh();
+    });
+
+  const claimRelic = (fossil: string) =>
+    run(async () => {
+      await api.relic(fossil);
+      sfx('click');
+      await refresh();
+    });
+
+  /** The daily puzzle: a shared challenge with its own leaderboard. */
+  const togglePuzzle = () => {
+    sfx('click');
+    if (view === 'puzzle') {
+      setView(viewBeforeHall);
+      return;
+    }
+    setViewBeforeHall(view === 'hall' || view === 'watch' || view === 'player' || view === 'run' ? viewBeforeHall : view);
+    setView('puzzle');
+  };
+
   const applySuggestion = (report: Report) => {
     const s = report.fate.suggestion;
     if (!s) return;
-    setDraft({ name: report.species.name, diet: report.species.diet, dna: shiftDna(report.species.dna, s.from, s.to, s.points) });
+    setDraft({ name: report.species.name, diet: report.species.diet, dna: shiftDna(report.species.dna, s.from, s.to, s.points), biome: draft.biome });
     setStep('design');
     setView('play');
   };
@@ -275,6 +303,9 @@ export function App() {
         <p className="hint">
           {state.region.name} · {state.region.players} player{state.region.players === 1 ? '' : 's'}
         </p>
+        <p className="hint era-line" title={state.era.blurb}>
+          {'\u{1F4C5}'} This week: {state.era.name}. {state.era.blurb}
+        </p>
       </header>
 
       <div className="nav-row">
@@ -286,6 +317,9 @@ export function App() {
         </button>
         <button type="button" className={view === 'run' ? 'btn btn-ghost' : 'btn btn-ghost btn-run'} onClick={toggleRun} disabled={busy}>
           {view === 'run' ? 'Back to the game' : 'Play 5 nights now'}
+        </button>
+        <button type="button" className={view === 'puzzle' ? 'btn btn-ghost' : 'btn btn-ghost btn-run'} onClick={togglePuzzle} disabled={busy}>
+          {view === 'puzzle' ? 'Back to the game' : 'Daily puzzle'}
         </button>
         <button type="button" className="btn btn-ghost" onClick={toggleSound} aria-pressed={soundOn}>
           Sound: {soundOn ? 'on' : 'off'}
@@ -322,7 +356,7 @@ export function App() {
 
           {step === 'evolve' && (
             <>
-              <EvolutionPanel profile={profile} busy={busy} onEvolve={evolve} onAscend={ascend} />
+              <EvolutionPanel profile={profile} busy={busy} onEvolve={evolve} onAscend={ascend} onAbility={chooseAbility} onRelic={claimRelic} />
               <button type="button" className="btn btn-primary wide" onClick={() => goStep('design')}>
                 Continue to design
               </button>
@@ -404,6 +438,8 @@ export function App() {
 
       {view === 'run' && <FiveNights onExit={() => void load()} />}
 
+      {view === 'puzzle' && <PuzzleView />}
+
       {view === 'hall' && hall && <Hall hall={hall} onOpenPlayer={(u) => void openPlayer(u)} />}
 
       {view === 'player' && player && <PlayerCard card={player} onBack={() => setView(playerBack)} onOpenPlayer={(u) => void openPlayer(u)} />}
@@ -445,10 +481,10 @@ export function App() {
               Tweak it before midnight
             </button>
           </section>
-          {profile.hasPlayed && profile.evoPoints > 0 && <EvolutionPanel profile={profile} busy={busy} onEvolve={evolve} onAscend={ascend} />}
+          {profile.hasPlayed && profile.evoPoints > 0 && <EvolutionPanel profile={profile} busy={busy} onEvolve={evolve} onAscend={ascend} onAbility={chooseAbility} onRelic={claimRelic} />}
           <details className="more">
             <summary className="btn btn-ghost">More: season and tonight's ecosystem</summary>
-            {profile.hasPlayed && profile.evoPoints === 0 && <EvolutionPanel profile={profile} busy={busy} onEvolve={evolve} onAscend={ascend} />}
+            {profile.hasPlayed && profile.evoPoints === 0 && <EvolutionPanel profile={profile} busy={busy} onEvolve={evolve} onAscend={ascend} onAbility={chooseAbility} onRelic={claimRelic} />}
             <SeasonPanel season={state.season} me={profile.user} onOpenPlayer={(u) => void openPlayer(u)} />
             <Ecosystem info={state.ecosystem} region={state.region.name} />
           </details>

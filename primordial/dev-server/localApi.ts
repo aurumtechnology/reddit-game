@@ -138,6 +138,22 @@ export function localApi(): Plugin {
             const out = await handlers.player!(user, new URL(req.url ?? '', 'http://x').searchParams.get('user'));
             return send(out.status, out.json);
           }
+          if (req.method === 'POST' && route === '/ability') {
+            const out = await handlers.ability!(user, body);
+            return send(out.status, out.json);
+          }
+          if (req.method === 'POST' && route === '/relic') {
+            const out = await handlers.relic!(user, body);
+            return send(out.status, out.json);
+          }
+          if (req.method === 'GET' && route === '/puzzle') {
+            const out = await handlers.puzzle!(user);
+            return send(out.status, out.json);
+          }
+          if (req.method === 'POST' && route === '/puzzle') {
+            const out = await handlers.puzzleSolve!(user, body);
+            return send(out.status, out.json);
+          }
           if (req.method === 'POST' && route === '/ascend') {
             const out = await handlers.ascend!(user);
             return send(out.status, out.json);

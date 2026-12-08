@@ -1,5 +1,6 @@
 import type { EvoTrait } from '../shared/evolution';
-import type { GameState, Hall, PlayerCard as PlayerCardData, Profile, Report, Spectate, TrialResult } from '../shared/game';
+import type { AbilityId, BiomeId } from '../shared/expansion';
+import type { GameState, PuzzleView, Hall, PlayerCard as PlayerCardData, Profile, Report, Spectate, TrialResult } from '../shared/game';
 import type { Diet, Dna } from '../shared/types';
 import type { RunView } from '../shared/run';
 
@@ -7,6 +8,7 @@ export interface SpeciesDraft {
   name: string;
   dna: Dna;
   diet: Diet;
+  biome?: BiomeId;
 }
 
 const DEV_USER_KEY = 'primordial-user';
@@ -38,6 +40,10 @@ export const api = {
   trial: (draft: SpeciesDraft) => call<TrialResult>('/api/trial', draft),
   release: (draft: SpeciesDraft) => call<{ species: unknown }>('/api/release', draft),
   evolve: (trait: EvoTrait) => call<{ profile: Profile }>('/api/evolve', { trait }),
+  ability: (id: AbilityId) => call<{ profile: Profile }>('/api/ability', { id }),
+  relic: (fossil: string) => call<{ profile: Profile }>('/api/relic', { fossil }),
+  puzzle: () => call<PuzzleView>('/api/puzzle'),
+  puzzleSolve: (draft: SpeciesDraft) => call<PuzzleView & { score: number; survived: boolean }>('/api/puzzle', draft),
   ascend: () => call<{ profile: Profile }>('/api/ascend', {}),
   smartStart: () => call<SpeciesDraft>('/api/smartstart', {}),
   player: (user: string) => call<PlayerCardData>(`/api/player?user=${encodeURIComponent(user)}`),
