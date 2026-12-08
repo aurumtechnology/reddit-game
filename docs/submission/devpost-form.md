@@ -20,7 +20,7 @@ Devvit Web, React, TypeScript, Hono, Redis, Vite, Silkscreen font
 
 ## Try it out (links)
 - App listing: [developers.reddit.com/apps/<your app name>]
-- Demo post: [link to the post in r/PrimordialGameLab]
+- Demo post: https://www.reddit.com/r/PrimordialGameLab/comments/1ygarhj/primordial_design_a_creature_survive_the_night/
 - Subreddit: https://www.reddit.com/r/PrimordialGameLab (public, fewer than 200 members)
 - Public repository (optional): https://github.com/aurumtechnology/reddit-game (only if it is public)
 - Video (optional): [YouTube / Vimeo / Facebook Video / Youku link]

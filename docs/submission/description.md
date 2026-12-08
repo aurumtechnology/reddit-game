@@ -58,6 +58,6 @@ Devvit Web, React, TypeScript, Hono and Redis, with the Silkscreen pixel font. A
 
 ## Links
 - App listing: developers.reddit.com/apps/primordial-game (replace with the exact link from your app page)
-- Demo post: r/PrimordialGameLab (add the post link)
+- Demo post: https://www.reddit.com/r/PrimordialGameLab/comments/1ygarhj/primordial_design_a_creature_survive_the_night/
 - Public repository: https://github.com/aurumtechnology/reddit-game (only if the repository is public)
 - Video (optional, under one minute): add the link
