@@ -39,17 +39,16 @@ export type BiomeId = (typeof BIOME_IDS)[number];
 export interface Biome {
   id: BiomeId;
   name: string;
-  icon: string;
   blurb: string;
   mods: Partial<Mods>;
 }
 
 export const BIOMES: Record<BiomeId, Biome> = {
-  meadow: { id: 'meadow', name: 'Meadow', icon: '\u{1F33E}', blurb: 'Open and balanced. No gift, no curse.', mods: {} },
-  forest: { id: 'forest', name: 'Forest', icon: '\u{1F332}', blurb: 'Cover from hunters, less sun for plants.', mods: { predationTaken: 0.95, plantFood: 0.93 } },
-  wetland: { id: 'wetland', name: 'Wetland', icon: '\u{1F4A7}', blurb: 'Lush food, but everyone shares the puddle.', mods: { plantFood: 1.07, predationTaken: 1.03 } },
-  badlands: { id: 'badlands', name: 'Badlands', icon: '\u{1FAA8}', blurb: 'Rock shelters you from ash and heat, plants are thin.', mods: { hazard: 0.7, plantFood: 0.92 } },
-  tundra: { id: 'tundra', name: 'Tundra', icon: '❄️', blurb: 'The cold bothers you less, young ones come slowly.', mods: { chill: 0.45, births: 0.98 } },
+  meadow: { id: 'meadow', name: 'Meadow', blurb: 'Open and balanced. No gift, no curse.', mods: {} },
+  forest: { id: 'forest', name: 'Forest', blurb: 'Cover from hunters, less sun for plants.', mods: { predationTaken: 0.95, plantFood: 0.93 } },
+  wetland: { id: 'wetland', name: 'Wetland', blurb: 'Lush food, but everyone shares the puddle.', mods: { plantFood: 1.07, predationTaken: 1.03 } },
+  badlands: { id: 'badlands', name: 'Badlands', blurb: 'Rock shelters you from ash and heat, plants are thin.', mods: { hazard: 0.7, plantFood: 0.92 } },
+  tundra: { id: 'tundra', name: 'Tundra', blurb: 'The cold bothers you less, young ones come slowly.', mods: { chill: 0.45, births: 0.98 } },
 };
 
 export function isBiome(value: unknown): value is BiomeId {
@@ -64,16 +63,15 @@ export type AbilityId = (typeof ABILITY_IDS)[number];
 export interface Ability {
   id: AbilityId;
   name: string;
-  icon: string;
   blurb: string;
 }
 
 export const ABILITIES: Record<AbilityId, Ability> = {
-  camouflage: { id: 'camouflage', name: 'Camouflage', icon: '\u{1F343}', blurb: 'Hunters miss you more often. Costs a little extra food.' },
-  venom: { id: 'venom', name: 'Venom', icon: '☠️', blurb: 'Whoever eats you gets less out of it. Your young come a bit slower.' },
-  burrow: { id: 'burrow', name: 'Burrow', icon: '\u{1F573}️', blurb: 'Dig in when the sky falls: far fewer hazard deaths. Grazing is slightly worse.' },
-  forager: { id: 'forager', name: 'Forager', icon: '\u{1F9FA}', blurb: 'Finds more food of every kind. Needs more of it too.' },
-  pack: { id: 'pack', name: 'Pack instinct', icon: '\u{1F43E}', blurb: 'Hunters hit harder together; everyone else hides in the herd.' },
+  camouflage: { id: 'camouflage', name: 'Camouflage', blurb: 'Hunters miss you more often. Costs a little extra food.' },
+  venom: { id: 'venom', name: 'Venom', blurb: 'Whoever eats you gets less out of it. Your young come a bit slower.' },
+  burrow: { id: 'burrow', name: 'Burrow', blurb: 'Dig in when the sky falls: far fewer hazard deaths. Grazing is slightly worse.' },
+  forager: { id: 'forager', name: 'Forager', blurb: 'Finds more food of every kind. Needs more of it too.' },
+  pack: { id: 'pack', name: 'Pack instinct', blurb: 'Hunters hit harder together; everyone else hides in the herd.' },
 };
 
 export function isAbility(value: unknown): value is AbilityId {

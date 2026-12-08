@@ -11,7 +11,7 @@ export function PlayerCard({ card, onBack, onOpenPlayer }: { card: Card; onBack:
       <section className="panel" aria-label={`Player u/${card.user}`}>
         <p className="eyebrow">Player</p>
         <h2 className="headline">
-          u/{card.user} {card.ascensions > 0 && <span aria-label={`${card.ascensions} crowns`}>{'\u{1F451}'.repeat(Math.min(3, card.ascensions))}</span>}
+          u/{card.user} {card.ascensions > 0 && <span className="hint">({card.ascensions} crown{card.ascensions === 1 ? '' : 's'})</span>}
         </h2>
         {s && (
           <div className="nemesis-row">

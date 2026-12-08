@@ -628,7 +628,7 @@ export class GameService {
       await this.store.hSet('hall:players', user, JSON.stringify(stats));
       // Flair is a nicety: never let it break the report. Sample (demo) players have no Reddit account to flair.
       if (!isDemoUser(user)) try {
-        await this.actions.setFlair(user, result.survived ? `${profile.seasonTitles > 0 ? '\u{1F3C6} ' : ''}${profile.ascensions > 0 ? '\u{1F451}'.repeat(Math.min(profile.ascensions, 3)) + ' ' : ''}\u{1F9EC} Dynasty ${profile.lineageDays}` : `\u{1F9B4} ${profile.extinctions} fossil${profile.extinctions === 1 ? '' : 's'}`);
+        await this.actions.setFlair(user, result.survived ? `${profile.seasonTitles > 0 ? 'Champion ' : ''}Dynasty ${profile.lineageDays}` : `${profile.extinctions} fossil${profile.extinctions === 1 ? '' : 's'}`);
       } catch {
         // ignore
       }
@@ -1066,7 +1066,7 @@ export class GameService {
     profile.seasonTitles += 1;
     await this.saveProfile(profile);
     if (!isDemoUser(winner.user)) try {
-      await this.actions.setFlair(winner.user, `\u{1F3C6} Season ${n + 1} champion`);
+      await this.actions.setFlair(winner.user, `Season ${n + 1} champion`);
     } catch {
       // ignore: flair is a nicety
     }

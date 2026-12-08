@@ -62,7 +62,7 @@ export function EvolutionPanel({ profile, busy, onEvolve, onAscend, onAbility, o
           </button>
         </div>
       )}
-      {profile.ascensions > 0 && <p className="hint">Crowns: {'\u{1F451}'.repeat(profile.ascensions)}</p>}
+      {profile.ascensions > 0 && <p className="hint">Crowns: {profile.ascensions}</p>}
       <p className="hint">
         Lineage: {profile.evoEarned}/{MAX_EVO_POINTS} points earned. Upgrades are permanent while your species survives. Extinction resets them.
       </p>
@@ -91,7 +91,7 @@ function AbilityPicker({ profile, busy, onAbility }: { profile: Profile; busy: b
           return (
             <li key={id}>
               <button type="button" className={`btn diet ${on ? 'is-on' : ''}`} aria-pressed={on} disabled={busy || (!on && free <= 0)} onClick={() => onAbility(id)}>
-                <span aria-hidden="true">{ABILITIES[id].icon}</span> {ABILITIES[id].name}
+                {ABILITIES[id].name}
               </button>
               <span className="hint">{ABILITIES[id].blurb}</span>
             </li>
@@ -116,7 +116,7 @@ function RelicList({ profile, busy, onRelic }: { profile: Profile; busy: boolean
             return (
               <li key={f.id}>
                 <button type="button" className="btn btn-ghost" disabled={busy || profile.evo[trait] >= MAX_EVO_PER_TRAIT} onClick={() => onRelic(f.id)}>
-                  {'\u{1F9B4}'} {f.name}: +1 {EVO_INFO[trait].label}
+                  {f.name}: +1 {EVO_INFO[trait].label}
                 </button>
               </li>
             );

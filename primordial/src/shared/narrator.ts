@@ -192,7 +192,6 @@ export function writeStory(input: StoryInput): Story {
 
 /** Plain-text result card, ready to paste into a Reddit comment. */
 export function resultCard(dayLabel: string, species: Species, fate: Fate, result: { start: number; end: number }): string {
-  const icon = { thrived: '🧬', survived: '🌿', barely: '🦴', extinct: '💀' }[fate.kind];
   const trend = fate.kind === 'extinct' ? 'extinct' : `${Math.round(result.start)} → ${Math.round(result.end)}`;
-  return `${icon} Primordial ${dayLabel}\n${species.name}: ${trend}\nS${species.dna.size} V${species.dna.speed} A${species.dna.armor} N${species.dna.senses} · ${species.diet}`;
+  return `Primordial ${dayLabel}\n${species.name}: ${trend}\nS${species.dna.size} V${species.dna.speed} A${species.dna.armor} N${species.dna.senses} · ${species.diet}`;
 }

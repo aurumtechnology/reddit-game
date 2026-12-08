@@ -91,7 +91,7 @@ export function Creator({ draft, onChange, forecast, busy, error, onNext, evo, c
           onChange={(e) => onChange({ ...draft, name: e.target.value })}
         />
         <button type="button" className="btn btn-ghost" onClick={rollName} aria-label="Random name" title="Random name">
-          {'🎲'}
+          Roll
         </button>
       </div>
 
@@ -157,7 +157,7 @@ export function Creator({ draft, onChange, forecast, busy, error, onNext, evo, c
       <div className="diets biomes" role="radiogroup" aria-label="Habitat">
         {BIOME_IDS.map((b) => (
           <button key={b} type="button" role="radio" aria-checked={(draft.biome ?? 'meadow') === b} className={`btn diet ${(draft.biome ?? 'meadow') === b ? 'is-on' : ''}`} onClick={() => onChange({ ...draft, biome: b })}>
-            <span aria-hidden="true">{BIOMES[b].icon}</span> {BIOMES[b].name}
+            {BIOMES[b].name}
           </button>
         ))}
       </div>

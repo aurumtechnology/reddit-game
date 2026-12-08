@@ -22,7 +22,7 @@ function Progress({ run }: { run: RunView }) {
     <p className="run-progress" aria-label={`Night ${Math.min(run.played + 1, RUN_NIGHTS)} of ${RUN_NIGHTS}`}>
       {Array.from({ length: RUN_NIGHTS }, (_, i) => {
         const h = run.history[i];
-        const mark = h ? (h.survived ? '✓' : '🦴') : i === run.played ? '●' : '○';
+        const mark = h ? (h.survived ? '✓' : '✗') : i === run.played ? '●' : '○';
         return (
           <span key={i} className={h ? (h.survived ? 'ok' : 'dead') : i === run.played ? 'now' : ''}>
             {mark}
