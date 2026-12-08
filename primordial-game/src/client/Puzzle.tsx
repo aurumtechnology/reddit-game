@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { randomBuild, TOTAL_DNA, TRAITS } from '../shared/dna';
+import { allBuilds, DIETS, randomBuild, TOTAL_DNA, TRAITS } from '../shared/dna';
+import { puzzleForDay } from '../shared/expansion';
 import type { PuzzleView as PuzzleData } from '../shared/game';
 import { randomName } from '../shared/names';
 import { api, type SpeciesDraft } from './api';
@@ -20,7 +21,21 @@ export function PuzzleView() {
   const [last, setLast] = useState<{ score: number; survived: boolean } | null>(null);
 
   useEffect(() => {
-    api.puzzle().then(setData, (e: unknown) => setError(e instanceof Error ? e.message : 'Could not load the puzzle'));
+    api.puzzle().then(
+      (d) => {
+        setData(d);
+        // Start from a build that obeys today's rule, so the first press already works.
+        const rule = puzzleForDay(d.day);
+        setDraft((cur) => {
+          if (!rule.check(cur.dna, cur.diet)) return cur;
+          const pool = allBuilds().filter((dna) => DIETS.some((diet) => !rule.check(dna, diet)));
+          const dna = pool[Date.now() % Math.max(1, pool.length)];
+          const diet = dna ? DIETS.find((x) => !rule.check(dna, x)) : undefined;
+          return dna && diet ? { ...cur, dna, diet } : cur;
+        });
+      },
+      (e: unknown) => setError(e instanceof Error ? e.message : 'Could not load the puzzle'),
+    );
   }, []);
 
   const left = TOTAL_DNA - TRAITS.reduce((n, t) => n + draft.dna[t], 0);
