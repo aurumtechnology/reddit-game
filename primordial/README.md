@@ -80,7 +80,7 @@ Leaderboards for the longest dynasty, the biggest population and the top hunters
 
 ## Reddit features
 
-Behind one interface (`RedditActions`): a flair "🧬 Dynasty N" after each night, a **Post as comment** button on the result card (copying is the fallback), the player's Snoovatar on the card, a daily **Chronicle** post built from the Gazette, and a **feed card** (`/splash.html`) with tonight's forecast, the number of species and a countdown to the night.
+Behind one interface (`RedditActions`): a flair after each night ("Dynasty N" or "N fossils"), a **Post as comment** button on the result card (copying is the fallback), the player's Snoovatar on the card, and a **feed card** (`/splash.html`) with tonight's forecast, the number of species and a countdown to the night.
 
 **Status:** these run locally against a stand-in that only records what it was asked to do (`/api/dev/actions`).
 
