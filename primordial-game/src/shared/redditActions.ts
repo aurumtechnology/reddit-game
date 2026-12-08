@@ -1,7 +1,7 @@
 /**
  * Everything the game wants to do on Reddit itself. The game only talks to this interface:
  * locally it is the in-memory NoopRedditActions, on Reddit it would be an implementation
- * built on the Devvit API (see devvit-draft/devvitActions.ts, unverified).
+ * built on the Devvit API.
  */
 export interface RedditActions {
   /** Posts the player's result card as a comment under the game post. */

@@ -82,7 +82,7 @@ Leaderboards for the longest dynasty, the biggest population and the top hunters
 
 Behind one interface (`RedditActions`): a flair "🧬 Dynasty N" after each night, a **Post as comment** button on the result card (copying is the fallback), the player's Snoovatar on the card, a daily **Chronicle** post built from the Gazette, and a **feed card** (`/splash.html`) with tonight's forecast, the number of species and a countdown to the night.
 
-**Status:** these run locally against a stand-in that only records what it was asked to do (`/api/dev/actions`). The real Devvit version is an unverified draft in `devvit-draft/`. See `TODO.md`.
+**Status:** these run locally against a stand-in that only records what it was asked to do (`/api/dev/actions`).
 
 ## Run it locally
 
@@ -105,23 +105,6 @@ npm run build    # typecheck + production build
 | `src/server` | Framework-free request handlers and a Redis adapter for Reddit's Devvit platform. |
 | `src/client` | The React interface (Vite): steps, designer, result card, report reveal, Hall of Fame, splash. Every creature is a 32x24 pixel sprite generated from its DNA. |
 | `dev-server` | The local fake backend used by `npm run dev`. |
-| `devvit-draft` | An unverified draft of the Devvit side (server routes and Reddit actions). Not type-checked, not part of the build. |
 | `tests` | Simulation determinism and cycle, balance gates (no diet, specialty or evolution level dominates), the game service, evolution, events, gazette, narrator, sprites, the Reddit layer, spectator mode. |
 
 Design decisions worth knowing: the server never trusts the client for DNA, evolution levels or results; the night is resolved lazily on the first visit after the night ends (05:00 UTC), so the game does not depend on a background scheduler; and the Reddit-specific code sits behind one small interface so the game runs without it.
-
-## Docs
-
-- `TODO.md`: what is left, what is unverified and what needs accounts.
-- `DEVVIT-TODO.md`: how to connect the game to Devvit (in Polish).
-- `../docs/submission/`: hackathon submission material (description, video script, checklist, demo seeding plan).
-
-## Expansion (branch `feature/expansion`)
-
-Five additions on top of the submitted game. All numbers live in `src/shared/expansion.ts`, and `tests/expansion.test.ts` keeps each option within about 12% of the plain build.
-
-- **Habitats**: meadow, forest, wetland, badlands, tundra. A small gift and a small price each.
-- **Abilities**: unlocked at 3 and 7 evolution points earned (camouflage, venom, burrow, forager, pack instinct). Reset when the lineage dies out.
-- **Eras**: each week has a theme (Cambrian Burst, Great Swamps, Dry Age, Age of Giants, Long Winter, Quiet Garden) that tweaks the world a little.
-- **Relics**: a fossil of yours gives one free level in its strongest trait, once per lineage.
-- **Daily puzzle**: one rule per day, same rivals and weather for everyone, a leaderboard of best scores.

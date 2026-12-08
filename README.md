@@ -2,7 +2,7 @@
 
 **Design a creature. Reddit's ecosystem decides if it lives.**
 
-A daily pixel-art evolution game that lives in a Reddit post, built on Devvit Web for Reddit's *Game of the Day* hackathon. Full description, rules and tour: [primordial-game/README.md](primordial-game/README.md). Submission materials: [docs/submission/](docs/submission/).
+A daily pixel-art evolution game that lives in a Reddit post, built on Devvit Web for Reddit's *Game of the Day* hackathon. Full description, rules and tour: [primordial-game/README.md](primordial-game/README.md). Screenshots and banner: [docs/submission/](docs/submission/).
 
 ## The Chronicle of Mossy Basin
 
